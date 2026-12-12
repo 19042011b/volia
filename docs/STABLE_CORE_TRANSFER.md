@@ -1,0 +1,55 @@
+# Перенесення стабільного ядра / Stable Core Transfer
+
+## Українська
+
+Ця гілка призначена для підготовки стабільних можливостей приватної розробки до публікації у «Волі 0.1». Вона не змінює `main`, доки перенесені компоненти не пройдуть перевірки.
+
+### Правила перенесення
+
+- До публічної версії потрапляють лише реалізовані та перевірені можливості.
+- Конвертер Python → Volia та всі його файли, режими CLI й залежності не публікуються.
+- Кожен компонент проходить перевірку залежностей, збірки та регресійних тестів.
+- Коментарі, діагностика, документація та приклади мають містити українську й англійську версії.
+- Експериментальні компоненти та непідтверджені API залишаються у приватному репозиторії.
+
+### Попередній аудит
+
+Нативний C++ frontend містить лексер, парсер, AST, аналіз типів, обробку відступів, IR і генератор C++. Водночас точка входу `volia_frontend.cpp` безпосередньо підключає `volia_python_converter.hpp` і містить режим `--from-python`. Тому копіювати її без розділення не можна.
+
+Окремі файли ядра містять коментарі або діагностичні повідомлення лише однією мовою чи застарілі російськомовні фрагменти. Перед публікацією їх потрібно привести до двомовного формату. Наявність файлу в приватному репозиторії сама по собі не означає, що функція стабільна.
+
+### Черговість робіт
+
+1. Відокремити конвертер Python → Volia від публічного frontend.
+2. Підготувати двомовну точку входу та повідомлення про помилки.
+3. Перенести лексер, парсер, AST і режим відступів разом із тестами.
+4. Перенести семантичний аналіз і лише ті можливості IR/C++-генератора, які підтверджені тестами.
+5. Перенести стабільні runtime-компоненти окремо від експериментальних API.
+6. Запустити публічну збірку й регресійні тести; після успіху підготувати PR до `main`.
+
+## English
+
+This branch prepares stable features from private development for publication in Volia 0.1. It does not modify `main` until transferred components pass validation.
+
+### Transfer rules
+
+- Only implemented and verified features may enter the public release.
+- The Python → Volia converter, including its files, CLI modes, and dependencies, must remain private.
+- Every component must pass dependency, build, and regression checks.
+- Comments, diagnostics, documentation, and examples must be available in both Ukrainian and English.
+- Experimental components and unverified APIs remain in the private repository.
+
+### Initial audit
+
+The native C++ frontend contains a lexer, parser, AST, semantic analysis, indentation handling, IR, and a C++ source generator. However, `volia_frontend.cpp` directly includes `volia_python_converter.hpp` and implements the `--from-python` mode. It must not be copied before that dependency is separated.
+
+Some core files contain comments or diagnostics in only one language, as well as outdated Russian-language fragments. They must be converted to the required bilingual format before publication. A file's presence in the private repository does not, by itself, prove that its functionality is stable.
+
+### Work sequence
+
+1. Separate the Python → Volia converter from the public frontend.
+2. Prepare a bilingual entry point and diagnostic messages.
+3. Transfer the lexer, parser, AST, and indentation mode with their tests.
+4. Transfer semantic analysis and only those IR/C++ generator features covered by tests.
+5. Transfer stable runtime components separately from experimental APIs.
+6. Run public builds and regression tests; after they pass, prepare a PR to `main`.
