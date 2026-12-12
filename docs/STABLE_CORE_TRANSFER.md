@@ -69,3 +69,10 @@ Some core files contain comments or diagnostics in only one language, as well as
 Файли повторно отримано з публічної гілки після комітів і перевірено їхні SHA. Інтегровану збірку та тести ще не виконано. Наявний тест `test_cpp_frontend_indent_stage3.sh` запускає приватний конвертер дужок у відступи через Python, тому його не можна переносити до публічного репозиторію без відокремлення цієї залежності.
 
 The files were fetched again from the public branch after committing and their SHAs were checked. An integrated build and tests have not yet been run. The existing `test_cpp_frontend_indent_stage3.sh` invokes the private brace-to-indentation converter through Python, so it must not be copied into the public repository until that dependency is separated.
+
+
+- `src/volia_parser.hpp` — синтаксичний аналізатор AST. Додано явні стандартні заголовки та україномовно-англомовні повідомлення діагностики.
+
+- `src/volia_parser.hpp` — native AST parser. Explicit standard-library includes were added, and parser diagnostics are bilingual.
+
+Парсер перенесено окремо від frontend; жодних файлів Python-конвертера разом із ним не додано. Перевірку інтеграції парсера з frontend ще не виконано.
