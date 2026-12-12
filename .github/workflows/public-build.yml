@@ -1,0 +1,26 @@
+name: Public frontend build
+
+on:
+  push:
+    branches:
+      - release/0.1-stable-core
+  pull_request:
+    branches:
+      - main
+      - release/0.1-stable-core
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
