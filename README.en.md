@@ -6,15 +6,45 @@ The official public repository of the **Volia** programming language.
 
 ## Repository purpose
 
-This repository publishes official stable components of Volia: language features that are complete, tested, and no longer considered experimental.
+This repository publishes official stable components of Volia: language features that are complete, verified, and no longer considered experimental.
 
 Experimental development takes place separately in the private repository.
 
+## Current contents of the public branch
+
+The Volia 0.1 preparation branch currently contains:
+
+- Unicode identifier handling;
+- AST, lexer, and parser;
+- indentation-based syntax processing;
+- semantic analysis;
+- native IR and C++ code generation;
+- the runtime memory-management core;
+- a public C++ frontend with no Python-converter dependency.
+
+The public frontend supports `--tokens`, `--ast`, `--check`, `--ir`, and `--cpp` modes. The runtime required to execute generated C++ and the complete standard-library set are still under audit and are not yet considered finished parts of this publication.
+
 ## Excluded from the public version
 
-The Python → Volia converter is not part of the public distribution and must not be included in this repository.
+The Python → Volia converter, its source files, CLI modes, dependencies, and tests remain in the private repository. The public frontend does not include or invoke the converter.
 
-In the current private implementation, the converter code is directly included in the shared C++ frontend through `volia_python_converter.hpp`. Therefore, the frontend cannot simply be copied in full, as that would publish the converter as well. Before publishing the compiler, the converter must be separated from the public build and its exclusion must be verified.
+## Building
+
+You need CMake 3.16 or newer and a C++17-compatible compiler.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Example program check:
+
+```sh
+./build/volia_frontend --check tests/smoke.volia
+```
+
+On Windows, the executable is typically located at `build/Release/volia_frontend.exe`.
 
 ## Versioning
 
@@ -33,4 +63,4 @@ The terms of use are provided in [LICENSE](LICENSE). The license text is availab
 
 ## Publication status
 
-This repository is prepared as the public home of the official Volia project. Stable source components will be added after their contents have been reviewed and experimental parts have been separated. The presence of this README and the license does not mean that the compiler has already been published.
+The `release/0.1-stable-core` branch is a preparation branch, not a completed release. The public frontend build has passed CI on Ubuntu and Windows; integrated runtime tests and the audit of the remaining stable components are still in progress. The `main` branch remains unchanged until validation is complete and separately approved.
