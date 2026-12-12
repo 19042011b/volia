@@ -63,4 +63,4 @@ The terms of use are provided in [LICENSE](LICENSE). The license text is availab
 
 ## Publication status
 
-The `release/0.1-stable-core` branch is a preparation branch, not a completed release. The public frontend build has passed CI on Ubuntu and Windows; integrated runtime tests and the audit of the remaining stable components are still in progress. The `main` branch remains unchanged until validation is complete and separately approved.
+The `release/0.1-stable-core` branch is a preparation branch, not a completed release. The public frontend has built successfully in CI on Ubuntu and Windows; six smoke tests covering its main modes have also passed on both platforms. Integrated runtime tests and the audit of the remaining stable components are still in progress. The `main` branch remains unchanged until validation is complete and separately approved.
