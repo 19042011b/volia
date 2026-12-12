@@ -76,3 +76,13 @@ The files were fetched again from the public branch after committing and their S
 - `src/volia_parser.hpp` — native AST parser. Explicit standard-library includes were added, and parser diagnostics are bilingual.
 
 Парсер перенесено окремо від frontend; жодних файлів Python-конвертера разом із ним не додано. Перевірку інтеграції парсера з frontend ще не виконано.
+
+
+## Semantic analyzer / Семантичний аналізатор
+
+- Public file / Публічний файл: `src/volia_semantics.hpp`
+- Private source / Приватне джерело: `volia_semantics.hpp`
+- Source revision / Ревізія джерела: `f4cb462b77b67ad46913deb9a9f7933a039de835`
+- Public commit / Публічний коміт: `8a68a690566d388b2ad3bcdd88931a8dc2eaa004`
+- Diagnostic codes have Ukrainian and English messages; source comments are bilingual. / Діагностика має українські й англійські повідомлення; коментарі двомовні.
+- Integration build and semantic tests have not yet been run. / Інтеграційну збірку та тести семантики ще не виконано.
