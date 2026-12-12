@@ -138,3 +138,10 @@ The files were fetched again from the public branch after committing and their S
 - The runtime audit identified optional GUI/AI compile-time dependencies and a Windows-specific process API path. These must be isolated or explicitly documented before publication. / Під час аудиту виявлено необов'язкові залежності GUI/AI та Windows-специфічний шлях роботи з процесами. Перед публікацією їх потрібно ізолювати або чітко задокументувати.
 - Runtime diagnostics still require a systematic Ukrainian-English pass. / Діагностичні повідомлення runtime ще потребують систематичного українсько-англійського опрацювання.
 
+## Frontend build validation / Перевірка збирання frontend
+
+- Public CMake configuration builds `src/volia_frontend.cpp` with C++17. / Публічна конфігурація CMake збирає `src/volia_frontend.cpp` із C++17.
+- Six CTest smoke tests cover `--tokens`, `--ast`, `--check`, `--ir`, `--cpp`, and indentation-mode `--check`. / Шість тестів CTest перевіряють режими `--tokens`, `--ast`, `--check`, `--ir`, `--cpp` та `--check` із синтаксисом відступів.
+- GitHub Actions run `49027516463` completed successfully on both Ubuntu and Windows. Both CMake builds and all six CTest tests passed. / Запуск GitHub Actions `49027516463` успішно завершився на Ubuntu та Windows. Обидві збірки CMake і всі шість тестів CTest пройшли.
+- This validates the public frontend foundation only. It does not validate generated programs against the runtime adapter, because the runtime headers have not yet been transferred. / Це підтверджує лише основу публічного frontend. Перевірка згенерованих програм із runtime-адаптером ще не виконана, оскільки заголовки runtime поки не перенесено.
+
