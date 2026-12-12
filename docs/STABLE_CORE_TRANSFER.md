@@ -97,3 +97,23 @@ The files were fetched again from the public branch after committing and their S
 - Error messages and comments are bilingual. / Повідомлення про помилки й коментарі двомовні.
 - Depends on the AST and semantic analyzer headers. / Залежить від заголовків AST і семантичного аналізатора.
 - Integration build and IR tests have not yet been run. / Інтеграційну збірку та тести IR ще не виконано.
+
+
+## Native C++ code generator / Генератор нативного коду C++
+
+- Public file / Публічний файл: `src/volia_codegen_native.hpp`
+- Private source / Приватне джерело: `volia_codegen_native.hpp`
+- Source revision / Ревізія джерела: `27de6a45d308f6e539751d3942a889f1888dce6e`
+- Public commit / Публічний коміт: `276372f17b6b58d50101fa1fc9952cba2f786529`
+- Error messages and source comments are bilingual. / Повідомлення про помилки й коментарі двомовні.
+- The generator does not include or invoke the private Python converter. / Генератор не містить і не викликає приватний конвертер Python.
+- Integration build and generated-code tests have not yet been run. / Інтеграційну збірку та тести згенерованого коду ще не виконано.
+
+## Runtime core / Основа середовища виконання
+
+- Public file / Публічний файл: `src/volia_runtime_core.hpp`
+- Private source / Приватне джерело: `volia_runtime_core.hpp`
+- Source revision / Ревізія джерела: `10134bbb1291c31bcd7f889847fafcabc4a14188`
+- Public commit / Публічний коміт: `4dda490c3cf3c8cb767658afba16c75141e3fdcb`
+- Runtime limit and allocation diagnostics now include English translations. / Повідомлення про ліміти runtime та виділення пам'яті доповнені англійським перекладом.
+- Integration build and runtime tests have not yet been run. / Інтеграційну збірку й тести runtime ще не виконано.
