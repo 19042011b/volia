@@ -1,0 +1,211 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <limits>
+#include <new>
+#include <type_traits>
+#include <utility>
+
+namespace volia::runtime {
+
+enum class Status : std::uint32_t {
+    ok = 0,
+    out_of_memory,
+    allocation_limit,
+    invalid_argument,
+    execution_limit,
+    call_depth_limit,
+    collection_limit
+};
+
+struct Error {
+    Status status = Status::ok;
+    const char* code = "";
+    const char* message = "";
+};
+
+struct Limits {
+    std::size_t max_live_bytes = 256u * 1024u * 1024u;
+    std::size_t max_single_allocation = 64u * 1024u * 1024u;
+    std::size_t max_collection_items = 100000u;
+    std::size_t max_executed_nodes = 1000000u;
+    std::size_t max_call_depth = 256u;
+    std::size_t max_loop_iterations = 100000u;
+};
+
+// Per-program state. It contains no global mutable state, so independent
+// Volia programs and concurrent runtime instances do not share counters/errors.
+struct Context {
+    Limits limits{};
+    Error error{};
+    std::size_t live_bytes = 0;
+    std::size_t peak_live_bytes = 0;
+    std::size_t executed_nodes = 0;
+    std::size_t call_depth = 0;
+
+    void clear_error() noexcept { error = {}; }
+
+    bool fail(Status status, const char* code, const char* message) noexcept {
+        if (error.status == Status::ok) error = {status, code, message};
+        return false;
+    }
+
+    bool tick_node() noexcept {
+        if (executed_nodes >= limits.max_executed_nodes)
+            return fail(Status::execution_limit, "VOLIA_EXECUTION_LIMIT",
+                        "Перевищено загальний ліміт виконання | English: The total execution limit has been exceeded.");
+        ++executed_nodes;
+        return true;
+    }
+
+    bool enter_call() noexcept {
+        if (call_depth >= limits.max_call_depth)
+            return fail(Status::call_depth_limit, "VOLIA_CALL_DEPTH_LIMIT",
+                        "Перевищено максимальну глибину викликів | English: The maximum call depth has been exceeded.");
+        ++call_depth;
+        return true;
+    }
+
+    void leave_call() noexcept {
+        if (call_depth) --call_depth;
+    }
+
+    bool check_collection_size(std::size_t count) noexcept {
+        return count <= limits.max_collection_items ||
+            fail(Status::collection_limit, "VOLIA_COLLECTION_LIMIT",
+                 "Перевищено максимальну кількість елементів колекції | English: The maximum collection element count has been exceeded.");
+    }
+};
+
+struct AllocationHeader {
+    std::size_t size;
+    std::uint64_t marker;
+};
+constexpr std::uint64_t allocation_marker = UINT64_C(0x564F4C49414D454D);
+
+inline void* allocate(Context& context, std::size_t size) noexcept {
+    if (size == 0) size = 1;
+    if (size > context.limits.max_single_allocation)
+        return context.fail(Status::allocation_limit, "VOLIA_ALLOCATION_LIMIT",
+                            "Запит пам'яті перевищує ліміт одного виділення | English: The requested memory exceeds the single-allocation limit."), nullptr;
+    if (size > std::numeric_limits<std::size_t>::max() - sizeof(AllocationHeader))
+        return context.fail(Status::allocation_limit, "VOLIA_ALLOCATION_OVERFLOW",
+                            "Переповнення розміру виділення пам'яті | English: Memory allocation size overflow."), nullptr;
+    if (context.live_bytes > context.limits.max_live_bytes ||
+        size > context.limits.max_live_bytes - context.live_bytes)
+        return context.fail(Status::allocation_limit, "VOLIA_MEMORY_LIMIT",
+                            "Перевищено ліміт пам'яті програми | English: The program memory limit has been exceeded."), nullptr;
+    auto* header = static_cast<AllocationHeader*>(
+        std::malloc(sizeof(AllocationHeader) + size));
+    if (!header)
+        return context.fail(Status::out_of_memory, "VOLIA_OUT_OF_MEMORY",
+                            "Не вдалося виділити пам'ять | English: Memory allocation failed."), nullptr;
+    header->size = size;
+    header->marker = allocation_marker;
+    context.live_bytes += size;
+    if (context.live_bytes > context.peak_live_bytes)
+        context.peak_live_bytes = context.live_bytes;
+    return header + 1;
+}
+
+inline void deallocate(Context& context, void* pointer) noexcept {
+    if (!pointer) return;
+    auto* header = static_cast<AllocationHeader*>(pointer) - 1;
+    if (header->marker != allocation_marker) {
+        context.fail(Status::invalid_argument, "VOLIA_INVALID_ALLOCATION",
+                     "Спроба звільнити пам'ять, не виділену runtime Волі | English: Attempted to free memory not allocated by the Volia runtime.");
+        return;
+    }
+    const std::size_t size = header->size;
+    header->marker = 0;
+    context.live_bytes = size <= context.live_bytes ? context.live_bytes - size : 0;
+    std::free(header);
+}
+
+inline void* reallocate(Context& context, void* pointer, std::size_t new_size) noexcept {
+    if (!pointer) return allocate(context, new_size);
+    if (new_size == 0) {
+        deallocate(context, pointer);
+        return nullptr;
+    }
+    auto* old_header = static_cast<AllocationHeader*>(pointer) - 1;
+    if (old_header->marker != allocation_marker) {
+        context.fail(Status::invalid_argument, "VOLIA_INVALID_ALLOCATION",
+                     "Спроба змінити розмір пам'яті, не виділеної runtime Волі | English: Attempted to resize memory not allocated by the Volia runtime.");
+        return nullptr;
+    }
+    const std::size_t old_size = old_header->size;
+    if (new_size > context.limits.max_single_allocation) {
+        context.fail(Status::allocation_limit, "VOLIA_ALLOCATION_LIMIT",
+                     "Запит пам'яті перевищує ліміт одного виділення | English: The requested memory exceeds the single-allocation limit.");
+        return nullptr;
+    }
+    const std::size_t base_live = context.live_bytes - old_size;
+    if (base_live > context.limits.max_live_bytes ||
+        new_size > context.limits.max_live_bytes - base_live) {
+        context.fail(Status::allocation_limit, "VOLIA_MEMORY_LIMIT",
+                     "Перевищено ліміт пам'яті програми | English: The program memory limit has been exceeded.");
+        return nullptr;
+    }
+    if (new_size > std::numeric_limits<std::size_t>::max() - sizeof(AllocationHeader)) {
+        context.fail(Status::allocation_limit, "VOLIA_ALLOCATION_OVERFLOW",
+                     "Переповнення розміру виділення пам'яті | English: Memory allocation size overflow.");
+        return nullptr;
+    }
+    auto* new_header = static_cast<AllocationHeader*>(
+        std::realloc(old_header, sizeof(AllocationHeader) + new_size));
+    if (!new_header) {
+        context.fail(Status::out_of_memory, "VOLIA_OUT_OF_MEMORY",
+                     "Не вдалося змінити розмір виділеної пам'яті | English: Failed to resize allocated memory.");
+        return nullptr;
+    }
+    new_header->size = new_size;
+    new_header->marker = allocation_marker;
+    context.live_bytes = base_live + new_size;
+    if (context.live_bytes > context.peak_live_bytes)
+        context.peak_live_bytes = context.live_bytes;
+    return new_header + 1;
+}
+
+
+template <typename T>
+class ContextAllocator {
+public:
+    using value_type = T;
+    using is_always_equal = std::false_type;
+    template <typename U> struct rebind { using other = ContextAllocator<U>; };
+    Context* context = nullptr;
+
+    ContextAllocator() noexcept = default;
+    explicit ContextAllocator(Context& owner) noexcept : context(&owner) {}
+    template <typename U>
+    ContextAllocator(const ContextAllocator<U>& other) noexcept : context(other.context) {}
+
+    T* allocate(std::size_t count) {
+        if (!context || count > std::numeric_limits<std::size_t>::max() / sizeof(T))
+            throw std::bad_alloc();
+        void* memory = volia::runtime::allocate(*context, count * sizeof(T));
+        if (!memory) throw std::bad_alloc();
+        return static_cast<T*>(memory);
+    }
+    void deallocate(T* pointer, std::size_t) noexcept {
+        if (context) volia::runtime::deallocate(*context, pointer);
+    }
+    template <typename U>
+    bool operator==(const ContextAllocator<U>& other) const noexcept { return context == other.context; }
+    template <typename U>
+    bool operator!=(const ContextAllocator<U>& other) const noexcept { return !(*this == other); }
+};
+
+inline void copy_bytes(void* destination, const void* source, std::size_t size) noexcept {
+    if (size && destination && source) std::memmove(destination, source, size);
+}
+
+inline void fill_bytes(void* destination, std::uint8_t value, std::size_t size) noexcept {
+    if (size && destination) std::memset(destination, value, size);
+}
+
+} // namespace volia::runtime
