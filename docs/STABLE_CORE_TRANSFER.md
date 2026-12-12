@@ -117,3 +117,24 @@ The files were fetched again from the public branch after committing and their S
 - Public commit / Публічний коміт: `4dda490c3cf3c8cb767658afba16c75141e3fdcb`
 - Runtime limit and allocation diagnostics now include English translations. / Повідомлення про ліміти runtime та виділення пам'яті доповнені англійським перекладом.
 - Integration build and runtime tests have not yet been run. / Інтеграційну збірку й тести runtime ще не виконано.
+
+## Public frontend foundation / Основа публічного frontend
+
+- Public file / Публічний файл: `src/volia_frontend.cpp`
+- Source revision / Ревізія джерела: `3e336931c6aef1e98fc13b405ab65bfe91e9e45e`
+- Public commit / Публічний коміт: `925a442b0613d34a9b676a510683809aa14bc5c6`
+- The public frontend was separated from the private Python converter. Its converter include, CLI switch, translation path, and output-file handling were removed. / Публічний frontend відокремлено від приватного конвертера Python. Видалено підключення конвертера, параметр CLI, шлях трансляції та обробку вихідного файлу конвертера.
+- A post-commit fetch confirmed that the public source contains no Python/converter references. / Повторне отримання після коміту підтвердило відсутність згадок Python/конвертера у публічному файлі.
+
+## Build configuration / Конфігурація збирання
+
+- Added a minimal CMake project that builds only the public native frontend with C++17. / Додано мінімальний проєкт CMake, який збирає лише публічний нативний frontend із C++17.
+- Added GitHub Actions build jobs for Ubuntu and Windows. / Додано завдання GitHub Actions для збирання на Ubuntu та Windows.
+- The workflow has been committed, but no run result is available yet. / Workflow додано до репозиторію, але результату його запуску поки немає.
+
+## Remaining runtime audit / Подальший аудит runtime
+
+- `volia_runtime.hpp` and `volia_codegen_runtime.hpp` have not been transferred. / `volia_runtime.hpp` і `volia_codegen_runtime.hpp` ще не перенесено.
+- The runtime audit identified optional GUI/AI compile-time dependencies and a Windows-specific process API path. These must be isolated or explicitly documented before publication. / Під час аудиту виявлено необов'язкові залежності GUI/AI та Windows-специфічний шлях роботи з процесами. Перед публікацією їх потрібно ізолювати або чітко задокументувати.
+- Runtime diagnostics still require a systematic Ukrainian-English pass. / Діагностичні повідомлення runtime ще потребують систематичного українсько-англійського опрацювання.
+
