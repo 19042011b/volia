@@ -1,222 +1,364 @@
-# ЛИЦЕНЗИЯ VOLIA
-## Версия 1.0
+# ЛІЦЕНЗІЯ VOLIA / VOLIA LICENSE
+## Версія / Version 1.0
 
-Copyright © 2026 Volia Project. Основатель проекта: Богдан Гудилин.
+Цей документ містить український та англійський тексти ліцензії Volia. Обидва тексти призначені передавати однакові умови.
 
-Настоящая лицензия устанавливает условия использования материалов проекта Volia.
-
----
-
-## 1. Термины
-
-**Volia** — язык программирования и связанная с ним программная экосистема, включая исходный код, компилятор, инструменты, библиотеки, документацию и другие материалы, прямо обозначенные как часть проекта Volia.
-
-**Официальная версия Volia** — версия, выпущенная или явно обозначенная основателем либо уполномоченными проектом лицами как официальная.
-
-**Компонент** — отдельная часть исходного кода, документации или другого материала Volia.
-
-**Соразработчик** — участник, чей вклад принят в официальный проект и который указан в публичном соглашении или официальном списке участников.
-
-**Пользователь** — физическое или юридическое лицо, получившее Volia или её компоненты.
-
-**Публикация изменённой версии** — предоставление изменённой версии Volia третьим лицам, включая публикацию исходного кода, бинарных сборок, установщиков, зеркал или общедоступных производных редакций.
-
-**Локальное изменение** — изменение, которое пользователь хранит и использует самостоятельно и не распространяет третьим лицам.
-
-**Коммерческий проект** — проект, продукт или услуга, использование которых связано с получением выручки, оплатой, подпиской, рекламными поступлениями или иной коммерческой выгодой.
+This document contains the Ukrainian and English texts of the Volia License. Both texts are intended to express the same terms.
 
 ---
 
-## 2. Предоставляемые пользователю права
+# Українська версія
 
-При соблюдении этой лицензии пользователю разрешается:
+Авторське право © 2026 Проєкт Volia. Засновник проєкту: Богдан Гуділін.
 
-1. Просматривать и скачивать исходный код Volia.
-2. Изучать устройство, алгоритмы и принципы работы Volia.
-3. Копировать исходный код для личного использования и изучения.
-4. Изменять исходный код локально.
-5. Собирать и запускать собственную локально изменённую версию Volia.
-6. Хранить локальные изменения, не публикуя их.
-7. Использовать Volia для создания собственных программ, игр, библиотек, приложений и других разработок.
-8. Использовать отдельные компоненты Volia в собственных проектах в соответствии с условиями этой лицензии.
-9. Использовать Volia в бесплатных и коммерческих проектах, включая проекты с закрытым исходным кодом, при соблюдении требований об указании Volia и её разработчиков.
-10. Распространять неизменённую официальную версию Volia при сохранении уведомлений об авторских правах, списка разработчиков и текста лицензии.
+Ця ліцензія визначає умови використання матеріалів проєкту Volia.
 
-Эти разрешения не означают передачу пользователю прав собственности на название, логотип или иные охраняемые обозначения Volia.
+## 1. Терміни
+
+**Volia** — мова програмування та пов’язана з нею програмна екосистема, включно з вихідним кодом, компілятором, інструментами, бібліотеками, документацією та іншими матеріалами, прямо позначеними як частина проєкту Volia.
+
+**Офіційна версія Volia** — версія, випущена або прямо визначена засновником чи уповноваженими проєктом особами як офіційна.
+
+**Компонент** — окрема частина вихідного коду, документації або іншого матеріалу Volia.
+
+**Співрозробник** — учасник, внесок якого прийнято до офіційного проєкту та якого зазначено в публічній угоді або офіційному списку учасників.
+
+**Користувач** — фізична або юридична особа, яка отримала Volia чи її компоненти.
+
+**Поширення зміненої версії** — надання зміненої версії Volia третім особам, зокрема публікація вихідного коду, бінарних збірок, інсталяторів, дзеркал або загальнодоступних похідних редакцій.
+
+**Локальна зміна** — зміна, яку користувач зберігає та використовує самостійно й не поширює третім особам.
+
+**Комерційний проєкт** — проєкт, продукт або послуга, використання яких пов’язане з отриманням доходу, оплатою, підпискою, рекламними надходженнями чи іншою комерційною вигодою.
+
+## 2. Права користувача
+
+За умови дотримання цієї ліцензії користувачеві дозволяється:
+
+1. Переглядати та завантажувати вихідний код Volia.
+2. Вивчати будову, алгоритми та принципи роботи Volia.
+3. Копіювати вихідний код для особистого використання й навчання.
+4. Локально змінювати вихідний код.
+5. Збирати та запускати власну локально змінену версію Volia.
+6. Зберігати локальні зміни, не публікуючи їх.
+7. Використовувати Volia для створення власних програм, ігор, бібліотек, застосунків та інших розробок.
+8. Використовувати окремі компоненти Volia у власних проєктах відповідно до цієї ліцензії.
+9. Використовувати Volia у безкоштовних і комерційних проєктах, зокрема із закритим вихідним кодом, за умови дотримання вимог щодо зазначення Volia та її розробників.
+10. Поширювати незмінену офіційну версію Volia зі збереженням повідомлень про авторські права, списку розробників і тексту ліцензії.
+
+Ці дозволи не передають користувачеві права власності на назву, логотип чи інші охоронювані позначення Volia.
+
+## 3. Локальні зміни та поширення змінених версій
+
+Користувач може змінювати Volia для власного використання без окремого дозволу, якщо зміни залишаються локальними й не передаються третім особам.
+
+Публікація або поширення зміненої версії Volia дозволяється лише за попереднім письмовим дозволом засновника проєкту або особи, якій офіційно надано такі повноваження.
+
+Це обмеження стосується поширення самої зміненої версії Volia. Воно саме собою не забороняє створювати й поширювати програми, ігри та застосунки, написані з використанням Volia; використовувати окремі компоненти Volia у сторонніх розробках у межах наданих прав; або зберігати й використовувати локальні модифікації без їх публікації.
+
+Дозвіл на поширення зміненої версії може містити додаткові умови, зокрема щодо зазначення її походження та відмінностей від офіційної версії.
+
+## 4. Використання Volia у сторонніх проєктах
+
+Користувач може створювати за допомогою Volia власні програми та поширювати їх на обраних ним умовах, зокрема як комерційні продукти й продукти із закритим вихідним кодом.
+
+Користувач не зобов’язаний відкривати вихідний код своєї програми лише через те, що її створено з використанням Volia.
+
+Кожен поширюваний проєкт, у якому використовується Volia або її компоненти, повинен містити повідомлення про використання Volia та відомості про розробників відповідної версії Volia. Таке повідомлення має бути доступним у відповідному місці, наприклад у розділі «Про програму», документації, файлі повідомлень про сторонні компоненти або списку авторів.
+
+Якщо проєкт використовує окремий компонент Volia поза мовою чи екосистемою загалом, додатково зазначається автор цього компонента, якщо він відомий з офіційної документації проєкту.
+
+## 5. Обов’язкове зазначення Volia та розробників
+
+У кожному поширюваному проєкті, що використовує Volia, необхідно:
+
+1. Зазначити, що проєкт використовує мову програмування Volia або відповідний компонент Volia.
+2. Зазначити засновника Volia.
+3. Зазначити співрозробників, включених до офіційного списку розробників версії Volia, з якою було створено або зібрано проєкт.
+4. Зберегти повідомлення про авторство конкретних компонентів, якщо їх надав проєкт.
+
+Для цього використовується офіційний список розробників, опублікований для відповідної версії Volia.
+
+Якщо список розробників відповідної версії недоступний, користувач повинен зберегти наявні повідомлення про авторство та зазначити Volia як використану технологію. Користувач не зобов’язаний самостійно встановлювати особи невідомих йому учасників.
+
+Зазначення Volia та розробників не означає схвалення ними стороннього проєкту й не повинно створювати враження офіційного партнерства або підтримки без окремої згоди.
+
+Ця ліцензія не встановлює обов’язкової реклами, рекламних матеріалів, платежів, роялті чи відрахувань від доходу за використання Volia.
+
+## 6. Комерційне використання
+
+Комерційне використання Volia дозволено.
+
+Користувач може продавати програми, ігри та застосунки, створені за допомогою Volia; отримувати оплату за ліцензії, підписки й доступ до власних продуктів; використовувати Volia у комерційній діяльності організації; створювати комерційні продукти із закритим вихідним кодом; продавати власні бібліотеки та інструменти, створені з використанням Volia.
+
+За саме комерційне використання Volia не потрібно перераховувати проєкту відсоток доходу або прибутку.
+
+Єдиний спеціальний обов’язок, пов’язаний із використанням Volia у поширюваному проєкті, — належне зазначення Volia та її розробників відповідно до розділу 5.
+
+Цей розділ не надає права поширювати змінену версію самої Volia без дозволу, передбаченого розділом 3.
+
+## 7. Авторство, засновник і співрозробники
+
+Засновником Volia є Богдан Гуділін.
+
+За засновником зберігається визнання його внеску й авторства створених ним матеріалів. Зазначення засновника не означає автоматичного визнання його єдиним автором усіх компонентів, створених іншими людьми.
+
+Співрозробники є учасниками й партнерами проєкту. Їхній статус, внесок і частка участі фіксуються у публічній угоді та/або офіційному списку розробників.
+
+Статус співрозробника сам собою не означає, що особа є автором усього проєкту або всіх його компонентів.
+
+Авторство конкретного компонента належить його фактичному автору чи авторам і має визнаватися незалежно від того, хто керує проєктом.
+
+## 8. Умови прийняття внеску співрозробника
+
+До включення нового компонента в офіційний проєкт співрозробник повинен прийняти публічну угоду Volia та умови надання прав, викладені в ній.
+
+Для компонентів, прийнятих до офіційного проєкту:
+
+1. Застосовується єдина ліцензія Volia; окрема ліцензія співрозробника на цей компонент у складі офіційного проєкту не застосовується, якщо інше не погоджено проєктом заздалегідь у письмовій формі.
+2. Співрозробник зберігає право самостійно використовувати створений ним код поза Volia, зокрема змінювати його, включати до інших проєктів, публікувати й комерціалізувати.
+3. Під час такого самостійного використання співрозробник повинен зазначати своє авторство, а також факт використання відповідного коду у Volia.
+4. Проєкт Volia отримує права, погоджені публічною угодою, на використання, відтворення, зміну, розвиток, включення компонента до складу Volia та поширення компонента разом із Volia.
+5. Під час використання або поширення такого компонента проєкт Volia повинен зазначати його автора та факт використання компонента у Volia.
+6. Співрозробник не може в односторонньому порядку встановлювати окремі умови ліцензування для прийнятого компонента в офіційній версії Volia.
+
+Майнові права на прийняті компоненти та порядок їх спільного здійснення визначаються окремою публічною угодою співрозробників. Саме згадування учасника у списку розробників не замінює необхідного письмового оформлення прав.
+
+Якщо кандидат не приймає єдиних умов проєкту, Volia може відмовитися від включення його внеску до офіційного проєкту.
+
+Особисті немайнові права автора, зокрема право авторства, зберігаються в обсязі, визначеному застосовним законодавством.
+
+## 9. Безстроковість і відкликання прав на прийняті компоненти
+
+Права, надані проєкту Volia на прийнятий компонент, передбачаються безстроковими.
+
+Їх відкликання або припинення не допускається лише через зміну особистого рішення співрозробника.
+
+Питання про відкликання або припинення таких прав може розглядатися за наявності вагомих підстав і відповідно до процедури, встановленої публічною угодою. Запропонована модель передбачає загальну згоду сторін, чиї права зачіпаються, з урахуванням обов’язкових норм застосовного законодавства.
+
+Цей розділ не скасовує законних підстав припинення або обмеження прав, які не можна виключити договором.
+
+## 10. Єдина ліцензія та сторонні компоненти
+
+Ця ліцензія поширюється лише на матеріали, права на які належать Volia або надані проєкту на умовах, що дозволяють таке ліцензування.
+
+Сторонні бібліотеки, інструменти, шрифти, зображення, фрагменти коду та інші матеріали можуть мати власні ліцензії. Умови сторонніх ліцензій зберігають чинність. Ця ліцензія не скасовує й не замінює їх.
+
+Перед включенням стороннього компонента до Volia необхідно перевірити сумісність його ліцензії з правилами проєкту.
+
+## 11. Назва та позначення Volia
+
+Ця ліцензія не надає автоматичного права реєструвати назву Volia, логотип або інші позначення проєкту як власні торговельні марки.
+
+Користувач може згадувати Volia відповідно до вимог щодо зазначення використаної технології, але не повинен створювати хибне враження, що його продукт є офіційною версією Volia або схвалений проєктом.
+
+## 12. Відмова від гарантій та обмеження відповідальності
+
+Якщо застосовне законодавство допускає таке обмеження, Volia надається «як є», без гарантій придатності для конкретної мети, відсутності помилок або безперервної роботи.
+
+Ніщо в цій ліцензії не виключає відповідальності чи гарантій, які не можуть бути виключені обов’язковими нормами застосовного законодавства.
+
+## 13. Порушення умов
+
+У разі порушення умов ліцензії правовласник або уповноважений представник проєкту може вимагати припинити порушення та усунути його наслідки.
+
+Припинення або обмеження наданих прав здійснюється лише в порядку, дозволеному застосовним законодавством і відповідними угодами.
+
+## 14. Зміна ліцензії
+
+Засновник та уповноважені правовласники можуть публікувати нові редакції ліцензії для майбутніх випусків Volia.
+
+Якщо конкретну версію Volia було надано за певною редакцією ліцензії, наступна редакція сама собою не змінює заднім числом умови вже наданого дозволу, якщо інше не допускається застосовним законодавством і не погоджено сторонами.
+
+## 15. Застосовне законодавство та тлумачення
+
+Ліцензія тлумачиться з урахуванням застосовного законодавства про авторське право, інтелектуальну власність і договірні зобов’язання.
+
+Якщо будь-яке положення визнається недійсним або таким, що не може бути виконане, решта положень зберігає чинність у максимально дозволеному законом обсязі.
+
+## 16. Прийняття ліцензії
+
+Використовуючи, копіюючи або поширюючи матеріали Volia, користувач приймає застосовні умови цієї ліцензії.
+
+Для співрозробників прийняття умов ліцензії та надання проєкту необхідних прав повинні додатково оформлюватися публічною угодою або іншим належним письмовим документом.
 
 ---
 
-## 3. Локальные изменения и распространение изменённых версий
+# English version
 
-Пользователь вправе изменять Volia для собственного использования без получения отдельного разрешения, если изменения остаются локальными и не распространяются третьим лицам.
+Copyright © 2026 Volia Project. Project founder: Bohdan Hudilin.
 
-Публикация или распространение изменённой версии Volia допускается только с предварительного письменного разрешения основателя проекта либо лица, которому такое полномочие официально предоставлено.
+This license sets out the terms governing the use of materials belonging to the Volia project.
 
-Ограничение касается распространения самой изменённой версии Volia. Оно само по себе не запрещает:
+## 1. Definitions
 
-- создавать и распространять программы, написанные с использованием Volia;
-- распространять собственные приложения и игры, использующие Volia;
-- использовать отдельные компоненты Volia в сторонних разработках в пределах предоставленных этой лицензией прав;
-- хранить и использовать локальные модификации Volia без их публикации.
+**Volia** means the programming language and its related software ecosystem, including source code, compiler, tools, libraries, documentation, and other materials expressly identified as part of the Volia project.
 
-Разрешение на распространение изменённой версии может содержать дополнительные условия, включая указание её происхождения и отличий от официальной версии.
+**Official Volia version** means a version released or expressly designated as official by the founder or persons authorized by the project.
+
+**Component** means an individual part of Volia source code, documentation, or other material.
+
+**Co-developer** means a participant whose contribution has been accepted into the official project and who is identified in a public agreement or official contributor list.
+
+**User** means an individual or legal entity that has obtained Volia or its components.
+
+**Distribution of a modified version** means making a modified version of Volia available to third parties, including by publishing source code, binary builds, installers, mirrors, or publicly available derivative editions.
+
+**Local modification** means a modification that a user keeps and uses independently and does not distribute to third parties.
+
+**Commercial project** means a project, product, or service whose use is associated with revenue, payment, subscription, advertising income, or another commercial benefit.
+
+## 2. Rights granted to users
+
+Subject to compliance with this license, users are permitted to:
+
+1. View and download Volia source code.
+2. Study Volia's structure, algorithms, and operating principles.
+3. Copy source code for personal use and study.
+4. Modify source code locally.
+5. Build and run their own locally modified version of Volia.
+6. Keep local modifications private.
+7. Use Volia to create their own programs, games, libraries, applications, and other works.
+8. Use individual Volia components in their own projects in accordance with this license.
+9. Use Volia in free and commercial projects, including closed-source projects, provided that Volia and its developers are properly credited.
+10. Redistribute the unmodified official version of Volia while retaining copyright notices, the developer list, and the license text.
+
+These permissions do not transfer ownership of the Volia name, logo, or other protected project marks to the user.
+
+## 3. Local modifications and distribution of modified versions
+
+A user may modify Volia for their own use without obtaining separate permission, provided that the modifications remain local and are not distributed to third parties.
+
+Publishing or distributing a modified version of Volia is permitted only with the prior written permission of the project founder or a person officially authorized to grant such permission.
+
+This restriction concerns distribution of the modified Volia language itself. It does not, by itself, prohibit creating and distributing programs, games, or applications written using Volia; using individual Volia components in third-party works within the rights granted by this license; or keeping and using local modifications without publishing them.
+
+Permission to distribute a modified version may include additional conditions, including requirements to identify its origin and explain how it differs from the official version.
+
+## 4. Use of Volia in third-party projects
+
+Users may create their own programs using Volia and distribute them under terms of their choice, including as commercial products and closed-source products.
+
+Users are not required to disclose the source code of their programs merely because those programs were created using Volia.
+
+Every distributed project that uses Volia or its components must include a notice identifying the use of Volia and information about the developers of the relevant Volia version. The notice must be available in an appropriate location, such as an About section, documentation, a third-party notices file, or a credits list.
+
+If a project uses a particular Volia component separately from the language or ecosystem as a whole, the author of that component must also be credited if identified in the project's official documentation.
+
+## 5. Required attribution to Volia and its developers
+
+Every distributed project using Volia must:
+
+1. State that the project uses the Volia programming language or the relevant Volia component.
+2. Identify the founder of Volia.
+3. Identify the co-developers included in the official developer list for the Volia version used to create or build the project.
+4. Preserve notices identifying the authors of specific components, where such notices are provided by the project.
+
+The official developer list published for the relevant Volia version must be used for this purpose.
+
+If the developer list for the relevant version is unavailable, the user must preserve existing authorship notices and identify Volia as a technology used. The user is not required to independently identify participants unknown to them.
+
+Crediting Volia and its developers does not imply their endorsement of a third-party project and must not suggest an official partnership or approval without separate consent.
+
+This license does not require advertising, promotional materials, payments, royalties, or revenue-based contributions for the use of Volia.
+
+## 6. Commercial use
+
+Commercial use of Volia is permitted.
+
+Users may sell programs, games, and applications created using Volia; charge for licenses, subscriptions, and access to their products; use Volia in an organization's commercial activities; create commercial closed-source products; and sell their own libraries and tools created using Volia.
+
+No share of revenue or profit must be paid to the project merely because Volia is used commercially.
+
+The only special obligation associated with using Volia in a distributed project is proper attribution to Volia and its developers in accordance with Section 5.
+
+This section does not grant permission to distribute a modified version of Volia itself without the permission required under Section 3.
+
+## 7. Authorship, founder, and co-developers
+
+The founder of Volia is Bohdan Hudilin.
+
+The founder retains recognition of their contribution and authorship in materials they created. Identifying the founder does not automatically make the founder the sole author of all components created by other people.
+
+Co-developers are project participants and partners. Their status, contribution, and participation share are recorded in a public agreement and/or the official developer list.
+
+Co-developer status does not, by itself, mean that a person is the author of the entire project or all of its components.
+
+Authorship of an individual component belongs to its actual author or authors and must be recognized regardless of who manages the project.
+
+## 8. Conditions for accepting co-developer contributions
+
+Before a new component is included in the official project, the co-developer must accept the Volia public agreement and the terms governing the grant of rights set out in that agreement.
+
+For components accepted into the official project:
+
+1. The unified Volia license applies. A separate co-developer license for that component within the official project does not apply unless otherwise agreed in writing with the project in advance.
+2. The co-developer retains the right to use their own code independently outside Volia, including modifying it, incorporating it into other projects, publishing it, and commercializing it.
+3. When using the code independently, the co-developer must credit their authorship and state that the relevant code is used in Volia.
+4. The Volia project receives the rights agreed in the public agreement to use, reproduce, modify, develop, incorporate the component into Volia, and distribute the component as part of Volia.
+5. When using or distributing such a component, the Volia project must credit its author and state that the component is used in Volia.
+6. A co-developer may not unilaterally impose separate licensing terms on an accepted component within the official version of Volia.
+
+Economic rights in accepted components and the manner in which those rights are jointly exercised are determined by a separate public co-developer agreement. Merely mentioning a participant in the developer list does not replace the required written documentation of rights.
+
+If a candidate does not accept the project's unified terms, Volia may decline to include that candidate's contribution in the official project.
+
+The author's moral rights, including the right to be identified as the author, remain in effect to the extent provided by applicable law.
+
+## 9. Perpetual nature and withdrawal of rights to accepted components
+
+The rights granted to the Volia project in an accepted component are intended to be perpetual.
+
+Those rights may not be withdrawn or terminated solely because a co-developer has changed their personal decision.
+
+Withdrawal or termination may be considered where substantial grounds exist and must follow the procedure established by the public agreement. The proposed model requires the general consent of the parties whose rights are affected, subject to mandatory provisions of applicable law.
+
+This section does not override lawful grounds for terminating or limiting rights that cannot be excluded by contract.
+
+## 10. Unified license and third-party components
+
+This license applies only to materials owned by Volia or provided to the project under terms that permit this licensing.
+
+Third-party libraries, tools, fonts, images, code snippets, and other materials may be subject to their own licenses. The terms of those third-party licenses remain in force. This license does not cancel or replace them.
+
+Before including a third-party component in Volia, its license compatibility with the project's rules must be checked.
+
+## 11. Volia name and marks
+
+This license does not automatically grant the right to register the Volia name, logo, or other project marks as one's own trademarks.
+
+Users may refer to Volia as required to identify the technology used, but must not create a false impression that their product is an official version of Volia or is endorsed by the project.
+
+## 12. Disclaimer of warranties and limitation of liability
+
+To the extent permitted by applicable law, Volia is provided “as is”, without warranties of fitness for a particular purpose, absence of errors, or uninterrupted operation.
+
+Nothing in this license excludes liability or warranties that cannot be excluded under mandatory provisions of applicable law.
+
+## 13. Breach of terms
+
+If the license terms are breached, the rights holder or an authorized project representative may require the breach to cease and its consequences to be remedied.
+
+Termination or limitation of granted rights may occur only in a manner permitted by applicable law and the relevant agreements.
+
+## 14. Changes to the license
+
+The founder and authorized rights holders may publish new versions of this license for future Volia releases.
+
+If a particular version of Volia was provided under a specific version of the license, a later version does not, by itself, retroactively change the terms of a permission already granted, unless permitted by applicable law and agreed by the parties.
+
+## 15. Applicable law and interpretation
+
+This license is interpreted in accordance with applicable laws governing copyright, intellectual property, and contractual obligations.
+
+If any provision is held invalid or unenforceable, the remaining provisions continue in effect to the fullest extent permitted by law.
+
+## 16. Acceptance of the license
+
+By using, copying, or distributing Volia materials, the user accepts the applicable terms of this license.
+
+For co-developers, acceptance of the license terms and the grant of necessary rights to the project must also be documented in a public agreement or another appropriate written instrument.
 
 ---
 
-## 4. Использование Volia в сторонних проектах
-
-Пользователь вправе создавать с помощью Volia собственные программы и распространять их на выбранных им условиях, в том числе как коммерческие продукты и продукты с закрытым исходным кодом.
-
-Пользователь не обязан открывать исходный код своей программы только потому, что она создана с использованием Volia.
-
-При этом каждый распространяемый проект, в котором используется Volia или её компоненты, должен содержать уведомление об использовании Volia и сведения о разработчиках соответствующей версии Volia.
-
-Такое уведомление должно быть доступно в подходящем месте, например в разделе «О программе», документации, файле уведомлений о сторонних компонентах или списке авторов.
-
-Если проект использует конкретный компонент Volia отдельно от языка или экосистемы в целом, дополнительно указывается автор этого компонента, если он известен из официальной документации проекта.
-
----
-
-## 5. Обязательное указание Volia и разработчиков
-
-Во всех распространяемых проектах, использующих Volia, необходимо:
-
-1. Указать, что проект использует язык программирования Volia или соответствующий компонент Volia.
-2. Указать основателя Volia.
-3. Указать соразработчиков, включённых в официальный список разработчиков версии Volia, с которой был создан или собран проект.
-4. Сохранить уведомления об авторстве конкретных компонентов, если такие уведомления предоставлены проектом.
-
-Для выполнения этого требования используется официальный список разработчиков, опубликованный для соответствующей версии Volia.
-
-Если список разработчиков соответствующей версии недоступен, пользователь должен сохранить имеющиеся уведомления об авторстве и указать Volia как используемую технологию. Пользователь не обязан самостоятельно устанавливать личности неизвестных ему участников.
-
-Указание Volia и разработчиков не означает одобрения ими стороннего проекта и не должно создавать впечатление официального партнёрства или поддержки без отдельного согласия.
-
-Обязательная реклама, рекламные материалы, выплаты, роялти или процентные отчисления за использование Volia этой лицензией не устанавливаются.
-
----
-
-## 6. Коммерческое использование
-
-Коммерческое использование Volia разрешено.
-
-Пользователь вправе продавать программы, игры и приложения, созданные с помощью Volia; получать оплату за лицензии, подписки и доступ к своим продуктам; использовать Volia в коммерческой деятельности организации; создавать коммерческие продукты с закрытым исходным кодом; продавать собственные библиотеки и инструменты, созданные с использованием Volia.
-
-За само коммерческое использование Volia не требуется перечислять проекту процент от выручки или прибыли.
-
-Единственное специальное обязательство, связанное с использованием Volia в распространяемом проекте, — корректное указание Volia и её разработчиков в соответствии с разделом 5.
-
-Настоящий раздел не предоставляет права распространять изменённую версию самой Volia без разрешения, предусмотренного разделом 3.
-
----
-
-## 7. Авторство, основатель и соразработчики
-
-Основателем Volia является Богдан Гудилин.
-
-Основатель сохраняет признание своего вклада и авторства в созданных им материалах. Указание основателя не означает автоматического признания его единственным автором всех компонентов, созданных другими людьми.
-
-Соразработчики являются участниками и партнёрами проекта. Их статус, вклад и доля участия фиксируются в публичном соглашении и/или официальном списке разработчиков.
-
-Статус соразработчика сам по себе не означает, что человек является автором всего проекта или всех его компонентов.
-
-Авторство конкретного компонента принадлежит его фактическому автору или авторам и должно признаваться независимо от того, кто управляет проектом.
-
----
-
-## 8. Условия принятия вклада соразработчика
-
-До включения нового компонента в официальный проект соразработчик должен принять публичное соглашение Volia и условия предоставления прав, изложенные в нём.
-
-Для компонентов, принятых в официальный проект:
-
-1. Применяется единая лицензия Volia; отдельная лицензия соразработчика на этот компонент в составе официального проекта не применяется, если иное заранее письменно не согласовано проектом.
-2. Соразработчик сохраняет право самостоятельно использовать созданный им код вне Volia, в том числе изменять его, включать в другие проекты, публиковать и коммерциализировать.
-3. При таком самостоятельном использовании соразработчик обязан указывать своё авторство, а также факт того, что соответствующий код используется в Volia.
-4. Проект Volia получает согласованные публичным соглашением права на использование, воспроизведение, изменение, развитие, включение компонента в состав Volia и распространение компонента вместе с Volia.
-5. При использовании или распространении такого компонента проект Volia обязан указывать его автора и факт использования компонента в Volia.
-6. Соразработчик не вправе в одностороннем порядке устанавливать отдельные условия лицензирования для принятого компонента внутри официальной версии Volia.
-
-Имущественные права на принятые компоненты и порядок их совместного осуществления определяются отдельным публичным соглашением соразработчиков. Само упоминание участника в списке разработчиков не заменяет необходимого письменного оформления прав.
-
-Если кандидат не принимает единые условия проекта, Volia вправе отказаться от включения его вклада в официальный проект.
-
-Личные неимущественные права автора, включая право авторства, сохраняются в объёме, установленном применимым законодательством.
-
----
-
-## 9. Бессрочность и отзыв прав на принятые компоненты
-
-Права, предоставленные проекту Volia на принятый компонент, предполагаются бессрочными.
-
-Их отзыв или прекращение не допускается только по причине изменения личного решения соразработчика.
-
-Вопрос об отзыве или прекращении таких прав может рассматриваться при наличии весомых оснований и подлежит процедуре, установленной публичным соглашением. По предлагаемой модели требуется общее согласие сторон, чьи права затрагиваются, с учётом обязательных норм применимого законодательства.
-
-Настоящий раздел не отменяет законные основания прекращения или ограничения прав, которые нельзя исключить договором.
-
----
-
-## 10. Единая лицензия и сторонние компоненты
-
-Настоящая лицензия распространяется только на материалы, права на которые принадлежат Volia или предоставлены проекту на условиях, позволяющих такое лицензирование.
-
-Сторонние библиотеки, инструменты, шрифты, изображения, фрагменты кода и другие материалы могут иметь собственные лицензии.
-
-Условия сторонних лицензий сохраняют силу. Настоящая лицензия не отменяет и не заменяет их.
-
-Перед включением стороннего компонента в Volia необходимо проверить совместимость его лицензии с правилами проекта.
-
----
-
-## 11. Название и обозначения Volia
-
-Эта лицензия не предоставляет автоматического права регистрировать название Volia, логотип или другие обозначения проекта в качестве собственных товарных знаков.
-
-Пользователь может упоминать Volia в соответствии с требованиями об указании используемой технологии, но не должен создавать ложное впечатление, что его продукт является официальной версией Volia или одобрен проектом.
-
----
-
-## 12. Отказ от гарантий и ограничение ответственности
-
-Если применимое законодательство допускает такое ограничение, Volia предоставляется «как есть», без гарантий пригодности для конкретной цели, отсутствия ошибок или непрерывной работы.
-
-Ничто в этой лицензии не исключает ответственность или гарантии, которые не могут быть исключены обязательными нормами применимого законодательства.
-
----
-
-## 13. Нарушение условий
-
-При нарушении условий лицензии правообладатель или уполномоченный представитель проекта может потребовать прекратить нарушение и устранить его последствия.
-
-Прекращение или ограничение предоставленных прав осуществляется только в порядке, допускаемом применимым законодательством и соответствующими соглашениями.
-
----
-
-## 14. Изменение лицензии
-
-Основатель и уполномоченные правообладатели могут публиковать новые редакции лицензии для будущих выпусков Volia.
-
-Если конкретная версия Volia была предоставлена под определённой редакцией лицензии, последующая редакция сама по себе не изменяет задним числом условия уже предоставленного разрешения, если иное не допускается применимым законодательством и не согласовано сторонами.
-
----
-
-## 15. Применимое законодательство и толкование
-
-Лицензия толкуется с учётом применимого законодательства об авторском праве, интеллектуальной собственности и договорных обязательствах.
-
-Если какое-либо положение признаётся недействительным или неисполнимым, остальные положения сохраняют силу в максимально допустимом законом объёме.
-
----
-
-## 16. Принятие лицензии
-
-Используя, копируя или распространяя материалы Volia, пользователь принимает применимые условия этой лицензии.
-
-Для соразработчиков принятие условий лицензии и передача проекту необходимых прав должны дополнительно оформляться публичным соглашением или иным надлежащим письменным документом.
-
----
-
----
-
-**Конец лицензии Volia 1.0.**
+**Кінець ліцензії Volia 1.0. / End of Volia License 1.0.**
