@@ -13,9 +13,15 @@ target_include_directories(volia_frontend PRIVATE
 target_compile_features(volia_frontend PRIVATE cxx_std_17)
 
 enable_testing()
+set(VOLIA_SMOKE_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.volia)
+add_test(NAME volia_frontend_tokens COMMAND volia_frontend --tokens ${VOLIA_SMOKE_SOURCE})
+add_test(NAME volia_frontend_ast COMMAND volia_frontend --ast ${VOLIA_SMOKE_SOURCE})
+add_test(NAME volia_frontend_check COMMAND volia_frontend --check ${VOLIA_SMOKE_SOURCE})
+add_test(NAME volia_frontend_ir COMMAND volia_frontend --ir ${VOLIA_SMOKE_SOURCE})
+add_test(NAME volia_frontend_cpp COMMAND volia_frontend --cpp ${VOLIA_SMOKE_SOURCE})
 add_test(
-    NAME volia_frontend_check_smoke
-    COMMAND volia_frontend --check ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.volia
+    NAME volia_frontend_indent_check
+    COMMAND volia_frontend --syntax=indent --check ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke_indent.volia
 )
 
 if(MSVC)
