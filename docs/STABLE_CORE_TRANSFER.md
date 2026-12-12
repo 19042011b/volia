@@ -53,3 +53,19 @@ Some core files contain comments or diagnostics in only one language, as well as
 4. Transfer semantic analysis and only those IR/C++ generator features covered by tests.
 5. Transfer stable runtime components separately from experimental APIs.
 6. Run public builds and regression tests; after they pass, prepare a PR to `main`.
+
+
+## Поточний стан / Current status
+
+### Перенесено / Transferred
+
+- `src/volia_unicode.hpp` — таблиці Unicode 15.1.0 для ідентифікаторів.
+- `src/volia_ast_json.hpp` — базові структури токенів, позицій, помилок і AST JSON.
+- `src/volia_lexer.hpp` — лексичний аналізатор; коментарі та повідомлення помилок оформлено українською й англійською.
+- `src/volia_indent.hpp` — перетворення відступів на потік токенів; повідомлення помилок оформлено українською й англійською.
+
+### Перевірки / Validation
+
+Файли повторно отримано з публічної гілки після комітів і перевірено їхні SHA. Інтегровану збірку та тести ще не виконано. Наявний тест `test_cpp_frontend_indent_stage3.sh` запускає приватний конвертер дужок у відступи через Python, тому його не можна переносити до публічного репозиторію без відокремлення цієї залежності.
+
+The files were fetched again from the public branch after committing and their SHAs were checked. An integrated build and tests have not yet been run. The existing `test_cpp_frontend_indent_stage3.sh` invokes the private brace-to-indentation converter through Python, so it must not be copied into the public repository until that dependency is separated.
