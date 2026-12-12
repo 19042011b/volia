@@ -12,6 +12,12 @@ target_include_directories(volia_frontend PRIVATE
 
 target_compile_features(volia_frontend PRIVATE cxx_std_17)
 
+enable_testing()
+add_test(
+    NAME volia_frontend_check_smoke
+    COMMAND volia_frontend --check ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.volia
+)
+
 if(MSVC)
     target_compile_options(volia_frontend PRIVATE /W4 /permissive-)
 else()
