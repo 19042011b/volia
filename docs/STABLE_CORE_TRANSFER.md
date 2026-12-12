@@ -86,3 +86,14 @@ The files were fetched again from the public branch after committing and their S
 - Public commit / Публічний коміт: `8a68a690566d388b2ad3bcdd88931a8dc2eaa004`
 - Diagnostic codes have Ukrainian and English messages; source comments are bilingual. / Діагностика має українські й англійські повідомлення; коментарі двомовні.
 - Integration build and semantic tests have not yet been run. / Інтеграційну збірку та тести семантики ще не виконано.
+
+
+## Native IR generator / Генератор нативного IR
+
+- Public file / Публічний файл: `src/volia_ir_native.hpp`
+- Private source / Приватне джерело: `volia_ir_native.hpp`
+- Source revision / Ревізія джерела: `dd3f8644893b241a1dff28ab650989d79ec60ad9`
+- Public commit / Публічний коміт: `8e5e456cf3f73e0a4be508e8641b6feb94b36abe`
+- Error messages and comments are bilingual. / Повідомлення про помилки й коментарі двомовні.
+- Depends on the AST and semantic analyzer headers. / Залежить від заголовків AST і семантичного аналізатора.
+- Integration build and IR tests have not yet been run. / Інтеграційну збірку та тести IR ще не виконано.
