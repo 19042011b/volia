@@ -1108,9 +1108,15 @@ class Interpreter {
           }
            if (name == "створити_папку") {
              arity(1);
-             std::filesystem::path p(std::filesystem::u8path(display(arguments[0])));
-             try { std::filesystem::create_directories(p); } catch(...) {}
-             return boolean(std::filesystem::is_directory(p));
+             const std::string requested_path = display(arguments[0]);
+             std::filesystem::path p(std::filesystem::u8path(requested_path));
+             std::error_code ec;
+             std::filesystem::create_directories(p, ec);
+             const bool ok = !ec && std::filesystem::is_directory(p, ec) && !ec;
+             if (!ok) volia_last_fs_error = "Не вдалося створити папку '" +
+               requested_path + "': " + (ec ? ec.message() : "шлях не є папкою");
+             else volia_last_fs_error.clear();
+             return boolean(ok);
            }
            if (name == "видалити") {
              arity(1);
@@ -1157,15 +1163,23 @@ class Interpreter {
            }
            if (name == "список_папки") {
              arity(1);
-             std::filesystem::path p(std::filesystem::u8path(display(arguments[0])));
+             const std::string requested_path = display(arguments[0]);
+             std::filesystem::path p(std::filesystem::u8path(requested_path));
              auto values = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
-             try {
-               if (std::filesystem::is_directory(p)) {
-                 for (const auto& e : std::filesystem::directory_iterator(p)) {
-                   values->push_back(string(e.path().filename().u8string()));
-                 }
-               }
-             } catch(...) {}
+             std::error_code ec;
+             if (!std::filesystem::is_directory(p, ec) || ec) {
+               volia_last_fs_error = "Не вдалося прочитати список папки '" +
+                 requested_path + "': " + (ec ? ec.message() : "шлях не є папкою");
+               return array(values);
+             }
+             std::filesystem::directory_iterator it(p, ec), end;
+             while (!ec && it != end) {
+               values->push_back(string(it->path().filename().u8string()));
+               it.increment(ec);
+             }
+             if (ec) volia_last_fs_error = "Помилка читання списку папки '" +
+               requested_path + "': " + ec.message();
+             else volia_last_fs_error.clear();
              return array(values);
            }
            // Return the most recent filesystem operation error. / Повертає помилку останньої файлової операції.
