@@ -43,6 +43,14 @@ add_volia_runtime_smoke(volia_filesystem_smoke filesystem_smoke.volia volia_stab
 add_volia_runtime_smoke(volia_core_helpers_smoke core_helpers_smoke.volia volia_stable_core_helpers_runtime)
 add_volia_runtime_smoke(volia_random_integer_codegen_smoke random_integer_codegen_smoke.volia volia_random_integer_codegen_runtime)
 
+# Invalid argument contracts for stable built-ins / Перевірки відхилення некоректних аргументів стабільних функцій.
+add_test(NAME volia_rejects_invalid_number_conversion COMMAND volia_frontend ${CMAKE_CURRENT_SOURCE_DIR}/tests/reject_invalid_number_conversion.volia)
+set_tests_properties(volia_rejects_invalid_number_conversion PROPERTIES WILL_FAIL TRUE)
+add_test(NAME volia_rejects_negative_square_root COMMAND volia_frontend ${CMAKE_CURRENT_SOURCE_DIR}/tests/reject_negative_square_root.volia)
+set_tests_properties(volia_rejects_negative_square_root PROPERTIES WILL_FAIL TRUE)
+add_test(NAME volia_rejects_reversed_random_bounds COMMAND volia_frontend ${CMAKE_CURRENT_SOURCE_DIR}/tests/reject_reversed_random_bounds.volia)
+set_tests_properties(volia_rejects_reversed_random_bounds PROPERTIES WILL_FAIL TRUE)
+
 set(VOLIA_SMOKE_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.volia)
 add_test(NAME volia_frontend_tokens COMMAND volia_frontend --tokens ${VOLIA_SMOKE_SOURCE})
 add_test(NAME volia_frontend_ast COMMAND volia_frontend --ast ${VOLIA_SMOKE_SOURCE})
