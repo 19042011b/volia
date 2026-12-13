@@ -134,9 +134,9 @@ The files were fetched again from the public branch after committing and their S
 
 ## Remaining runtime audit / Подальший аудит runtime
 
-- `volia_runtime.hpp` and `volia_codegen_runtime.hpp` have not been transferred. / `volia_runtime.hpp` і `volia_codegen_runtime.hpp` ще не перенесено.
+- `src/volia_runtime.hpp` and `src/volia_codegen_runtime.hpp` have been transferred and are used by generated-C++ runtime tests. / `src/volia_runtime.hpp` і `src/volia_codegen_runtime.hpp` перенесено та використовуються runtime-тестами згенерованого C++.
 - The runtime audit identified optional GUI/AI compile-time dependencies and a Windows-specific process API path. These must be isolated or explicitly documented before publication. / Під час аудиту виявлено необов'язкові залежності GUI/AI та Windows-специфічний шлях роботи з процесами. Перед публікацією їх потрібно ізолювати або чітко задокументувати.
-- Runtime diagnostics still require a systematic Ukrainian-English pass. / Діагностичні повідомлення runtime ще потребують систематичного українсько-англійського опрацювання.
+- Runtime diagnostics have English companion messages for mapped runtime error codes; a full repository-wide audit of all diagnostics and inline comments is still pending. / Для зіставлених кодів помилок runtime додано англійські відповідники; повний аудит усіх діагностичних повідомлень та inline-коментарів репозиторію ще триває.
 
 ## Frontend build validation / Перевірка збирання frontend
 
@@ -171,8 +171,8 @@ The files were fetched again from the public branch after committing and their S
 ### Runtime та CI
 
 - До публічної гілки перенесено `src/volia_runtime.hpp` і `src/volia_codegen_runtime.hpp`; вони використовуються під час компіляції згенерованих C++ smoke-тестів.
-- Набір CTest містить 14 тестів: шість frontend-тестів і вісім runtime-тестів.
-- GitHub Actions run `49087329835` успішно пройшов початкові 12 тестів на Ubuntu та Windows. Після розширення покриття run `49088469191` успішно пройшов із 13 тестами, а run `49089490872` — із 14 тестами, а run `49089967964` підтвердив розширені Unicode та edge-case перевірки на обох платформах.
+- Поточна конфігурація CTest містить 17 тестів: шість frontend-тестів і одинадцять runtime-тестів. Три нові негативні runtime-тести додано після останнього підтвердженого CI-запуску; їх виконання ще не підтверджено.
+- Останній підтверджений CI run `49089967964` успішно виконав 14 тестів на Ubuntu та Windows (шість frontend і вісім runtime). Після нього додано три негативні runtime-тести; вони ще не запускалися. GitHub Actions не запускаються через вичерпаний ліміт перевірок.
 - Runtime-перевірки охоплюють базові функції, списки й словники, розширені текстові/числові функції, зміну колекцій, файлові операції, зрізи, універсальний пошук, діапазони з від'ємним кроком, Unicode-довжину/індексацію/розділення, порожні колекції та генерацію виклику `випадкове_ціле` зі змінною й перевіркою меж. Це не є повною перевіркою всього стандартного API.
 - Збій `випадкове_ціле` виправлено: числовий оптимізатор більше не намагається обробляти виклики функцій як прості native numeric expressions. Регресійний тест перевіряє генерацію й включні межі; run `49089490872` успішний на Ubuntu та Windows.
 
