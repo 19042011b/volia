@@ -156,3 +156,23 @@ When an assertion condition is false, the interpreter calls `fail("VOLIA_ASSERTI
 Статичне зіставлення виявило розбіжність: інтерпретатор отримував текстове подання будь-якого значення шляху через `display()`, тоді як native runtime вимагав значення типу «текст». Native runtime тепер використовує спільне `to_text()` для шляхів файлових операцій, зокрема для обох аргументів перейменування, копіювання та переміщення. Додано сценарії з числовим значенням шляху для перевірки існування та отримання відомостей. Зміни ще не компілювалися й не виконувалися.
 
 A static comparison found a mismatch: the interpreter converted any path value through `display()`, while the native runtime required a text value. The native runtime now uses the shared `to_text()` conversion for filesystem paths, including both arguments to rename, copy, and move operations. Regression scenarios using a numeric path value were added for existence checks and metadata lookup. These changes have not yet been compiled or executed.
+
+## 14. Узгодженість діагностик native runtime / Native-runtime diagnostic parity
+
+Статичне зіставлення виявило ширшу відмінність у контракті помилок. Інтерпретатор використовує структуровані `RuntimeFault` із кодами на кшталт `VOLIA_INDEX_OUT_OF_RANGE`, `VOLIA_RANGE_LIMIT`, `VOLIA_VALUE_ERROR` та `VOLIA_COLLECTION_LIMIT`. Публічний native runtime наразі централізує помилки через `type_error()`, який кидає звичайний `std::runtime_error` із двомовним текстом, але без еквівалентного коду помилки та позиції AST.
+
+Приклади, підтверджені статичним зіставленням:
+- видалення останнього елемента порожнього списку: інтерпретатор використовує `VOLIA_INDEX_OUT_OF_RANGE`, native runtime — загальну помилку;
+- некінцеві межі або крок `діапазон`: інтерпретатор розрізняє `VOLIA_RANGE_LIMIT` і `VOLIA_VALUE_ERROR`, native runtime повідомляє текстом без структурованого коду;
+- перевищення ліміту списку під час додавання/вставлення: інтерпретатор використовує `VOLIA_COLLECTION_LIMIT`, native runtime повідомляє загальною помилкою.
+
+Це не доводить розбіжності успішних результатів цих операцій, але означає, що діагностика та програмна обробка помилок між backend не є повністю сумісними. Повне виправлення потребує узгодженого типу native runtime-помилки з кодом і, за можливості, позицією джерела; просте перейменування повідомлень не відновить цей контракт. Зміну моделі помилок відкладено, щоб не створювати часткову систему. Компіляція та поведінкове тестування не виконувалися.
+
+A broader difference in the error contract was found by static comparison. The interpreter uses structured `RuntimeFault` values with codes such as `VOLIA_INDEX_OUT_OF_RANGE`, `VOLIA_RANGE_LIMIT`, `VOLIA_VALUE_ERROR`, and `VOLIA_COLLECTION_LIMIT`. The public native runtime currently routes errors through `type_error()`, which throws a plain `std::runtime_error` with bilingual text but no equivalent error code or AST source position.
+
+Examples confirmed by static comparison:
+- removing the last item from an empty list: the interpreter uses `VOLIA_INDEX_OUT_OF_RANGE`, while the native runtime raises a generic error;
+- invalid finite bounds or step for `range`: the interpreter distinguishes `VOLIA_RANGE_LIMIT` and `VOLIA_VALUE_ERROR`, while the native runtime provides text without a structured code;
+- exceeding a list-size limit during append/insert: the interpreter uses `VOLIA_COLLECTION_LIMIT`, while the native runtime raises a generic error.
+
+This does not establish a difference in successful operation results, but it means diagnostics and programmatic error handling are not fully compatible between backends. A complete fix requires a consistent native runtime error type carrying an error code and, where possible, source position; merely changing message text would not restore that contract. The error model change is deferred to avoid introducing a partial system. Compilation and behavioral tests have not been performed.
