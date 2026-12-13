@@ -224,9 +224,6 @@ public:
         const double a = number_value(left);
         const double b = number_value(right);
         if (b == 0.0) type_error("Остача від ділення на нуль");
-        if (!std::isfinite(a) || !std::isfinite(b) ||
-            std::floor(a) != a || std::floor(b) != b)
-            type_error("Операція остачі потребує цілих чисел");
         return number(std::fmod(a, b));
     }
 
