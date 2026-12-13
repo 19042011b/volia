@@ -1080,77 +1080,43 @@ public:
             if (name == "файл_існує") {
                 std::error_code ec;
                 const bool exists = std::filesystem::exists(path, ec);
-                last_fs_error_ = ec ? ec.message() : std::string();
-                return boolean(exists && !ec);
-            }
-            if (name == "прочитати_файл") {
-                std::ifstream file(path, std::ios::binary);
-                if (!file) {
-                    last_fs_error_ = "Не вдалося прочитати файл: " + *path_text;
-                    type_error("Не вдалося прочитати файл");
-                }
-                std::ostringstream buffer;
-                buffer << file.rdbuf();
-                if (file.bad()) {
-                    last_fs_error_ = "Помилка читання файлу: " + *path_text;
-                    type_error("Помилка читання файлу");
-                }
-                last_fs_error_.clear();
-                return text(buffer.str());
-            }
-            const ValueRef contents = to_text(args[1]);
-            const auto* content_text = std::get_if<std::string>(&contents->data);
-            const auto mode = name == "записати_файл"
-                ? (std::ios::out | std::ios::binary | std::ios::trunc)
-                : (std::ios::out | std::ios::binary | std::ios::app);
-            std::ofstream file(path, mode);
-            if (!file) {
-                last_fs_error_ = "Не вдалося відкрити файл для запису: " + *path_text;
-                return boolean(false);
-            }
-            file.write(content_text->data(), static_cast<std::streamsize>(content_text->size()));
-            const bool ok = static_cast<bool>(file);
-            last_fs_error_ = ok ? std::string() : "Помилка запису файлу: " + *path_text;
-            return boolean(ok);
-        }
-        if (name == "створити_папку" || name == "видалити" ||
-            name == "список_папки" || name == "інформація_файлу") {
-            require(1);
-            const auto* path_text = args[0] ? std::get_if<std::string>(&args[0]->data) : nullptr;
-            if (!path_text) type_error("Шлях має бути текстом");
-            const std::filesystem::path path = std::filesystem::u8path(*path_text);
-            std::error_code ec;
-            if (name == "створити_папку") {
-                std::filesystem::create_directories(path, ec);
-                const bool ok = !ec && std::filesystem::is_directory(path, ec);
-                last_fs_error_ = ec ? ec.message() : std::string();
-                return boolean(ok);
-            }
-            if (name == "видалити") {
-                const auto removed = std::filesystem::remove_all(path, ec);
-                const bool ok = !ec && (removed > 0 || !std::filesystem::exists(path));
-                last_fs_error_ = ec ? ec.message() : std::string();
-                return boolean(ok);
-            }
-            if (name == "список_папки") {
-                std::vector<ValueRef> entries;
-                if (std::filesystem::is_directory(path, ec)) {
-                    for (std::filesystem::directory_iterator it(path, ec), end;
-                         !ec && it != end; it.increment(ec))
-                        entries.push_back(text(it->path().filename().u8string()));
-                }
-                last_fs_error_ = ec ? ec.message() : std::string();
-                return make_list(entries);
-            }
-            const bool exists = std::filesystem::exists(path, ec);
-            const bool is_directory = exists && !ec && std::filesystem::is_directory(path, ec);
+            bool is_directory = false;
             std::uintmax_t size = 0;
-            if (exists && !is_directory && !ec) size = std::filesystem::file_size(path, ec);
-            const auto stamp = exists && !ec ? std::filesystem::last_write_time(path, ec).time_since_epoch().count() : 0;
-            last_fs_error_ = ec ? ec.message() : std::string();
+            double stamp = 0;
+            if (ec) {
+                last_fs_error_ = "Не вдалося отримати відомості про шлях '" +
+                    *path_text + "': " + ec.message();
+            } else if (exists) {
+                is_directory = std::filesystem::is_directory(path, ec);
+                if (ec) {
+                    last_fs_error_ = "Не вдалося визначити тип шляху '" +
+                        *path_text + "': " + ec.message();
+                } else {
+                    if (!is_directory) {
+                        size = std::filesystem::file_size(path, ec);
+                        if (ec) {
+                            last_fs_error_ = "Не вдалося отримати розмір '" +
+                                *path_text + "': " + ec.message();
+                            size = 0;
+                        }
+                    }
+                    if (!ec) {
+                        const auto modified = std::filesystem::last_write_time(path, ec);
+                        if (!ec) {
+                            stamp = static_cast<double>(modified.time_since_epoch().count());
+                            last_fs_error_.clear();
+                        } else {
+                            last_fs_error_ = "Не вдалося отримати час зміни '" +
+                                *path_text + "': " + ec.message();
+                        }
+                    }
+                }
+            } else {
+                last_fs_error_.clear();
+            }
             return make_list(std::vector<ValueRef>{
-                boolean(exists && !ec), boolean(is_directory),
-                number(static_cast<double>(size)), number(static_cast<double>(stamp))});
+                boolean(exists), boolean(is_directory),
+                number(static_cast<double>(size)), number(stamp)});
         }
         if (name == "перейменувати" || name == "копіювати" || name == "перемістити") {
             require(2);
