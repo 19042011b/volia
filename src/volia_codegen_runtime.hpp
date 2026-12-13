@@ -571,10 +571,13 @@ public:
         if (!value) type_error("Порожнє посилання на значення Волі");
         const auto* input = std::get_if<std::string>(&value->data);
         if (!input) type_error("Обрізання пробілів очікує текст");
+        const auto is_trim_whitespace = [](unsigned char ch) {
+            return ch == ' ' || ch == '\\t' || ch == '\\r' || ch == '\\n';
+        };
         const auto first_char = std::find_if_not(input->begin(), input->end(),
-            [](unsigned char ch) { return std::isspace(ch) != 0; });
+            is_trim_whitespace);
         const auto last_char = std::find_if_not(input->rbegin(), input->rend(),
-            [](unsigned char ch) { return std::isspace(ch) != 0; }).base();
+            is_trim_whitespace).base();
         if (first_char >= last_char) return text("");
         return text(std::string(first_char, last_char));
     }
