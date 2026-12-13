@@ -1,0 +1,2 @@
+// A random integer upper bound below INT_MIN must be rejected.
+нехай значення = випадкове_ціле(-2147483649, -2147483649)
