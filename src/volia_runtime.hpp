@@ -790,6 +790,14 @@ class Interpreter {
               auto chars = utf8_chars(st);
               return string(name == "перший" ? chars.front() : chars.back());
             }
+            if (name == "обернути_список" &&
+                std::holds_alternative<std::string>(arguments[0]->data)) {
+              auto chars = utf8_chars(std::get<std::string>(arguments[0]->data));
+              std::reverse(chars.begin(), chars.end());
+              std::string reversed;
+              for (const auto& character : chars) reversed += character;
+              return string(std::move(reversed));
+            }
             auto list = require_list(0);
             if (name == "перший" || name == "перший_або") {
               if (list->empty()) {
