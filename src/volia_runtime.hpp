@@ -928,22 +928,29 @@ class Interpreter {
             return number(static_cast<double>(std::uniform_int_distribution<int>(
                 static_cast<int>(lower_value), static_cast<int>(upper_value))(generator)));
           }
-          if (name == "корінь" || name == "sqrt" || name == "округлити" || name == "round" ||
-              name == "ціла_частина" || name == "знак_числа") {
+          if (name == "корінь" || name == "sqrt" ||
+              name == "округлити" || name == "round" ||
+              name == "ціла_частина" || name == "знак_числа" ||
+              name == "син" || name == "sin" || name == "кос" || name == "cos" ||
+              name == "тан" || name == "tan" || name == "лог" || name == "log" ||
+              name == "експонента" || name == "exp") {
             arity(1);
-            double x = as_number(arguments[0]);
+            const double x = as_number(arguments[0]);
             if (name == "корінь" || name == "sqrt") {
               if (x < 0)
                 fail("VOLIA_VALUE_ERROR",
                   "Не можна обчислити дійсний квадратний корінь від'ємного числа");
               return number(std::sqrt(x));
-            if (name == "експонента" || name == "exp") return number(std::exp(x));
             }
-            if (name == "син" || name == "sin") { arity(1); return number(std::sin(as_number(arguments[0]))); }
-            if (name == "кос" || name == "cos") { arity(1); return number(std::cos(as_number(arguments[0]))); }
-            if (name == "тан" || name == "tan") { arity(1); return number(std::tan(as_number(arguments[0]))); }
-            if (name == "лог" || name == "log") { arity(1); double x = as_number(arguments[0]); return number(std::log(x)); }
-            if (name == "експонента" || name == "exp") { arity(1); double x = as_number(arguments[0]); return number(std::exp(x)); }
+            if (name == "син" || name == "sin") return number(std::sin(x));
+            if (name == "кос" || name == "cos") return number(std::cos(x));
+            if (name == "тан" || name == "tan") return number(std::tan(x));
+            if (name == "лог" || name == "log") {
+              if (x <= 0)
+                fail("VOLIA_VALUE_ERROR", "Логарифм потребує додатного аргументу");
+              return number(std::log(x));
+            }
+            if (name == "експонента" || name == "exp") return number(std::exp(x));
             if (name == "округлити" || name == "round") return number(std::round(x));
             if (name == "ціла_частина") return number(std::trunc(x));
             return number(x < 0 ? -1 : (x > 0 ? 1 : 0));
