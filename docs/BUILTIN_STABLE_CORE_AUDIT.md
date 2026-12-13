@@ -34,19 +34,47 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 
 `підключити` and `виконати_файл` previously shared a module-loading path, but that behavior was not covered by public tests. Both names have been removed from the public runtime and semantic registry pending a separate import-contract review. `виконати_команду` has been removed from both the public runtime and registry. Arbitrary external command execution requires a separate security, restriction, and testing design and is not part of the stable core.
 
-## 3. Наступні перевірки / Next validation work
+## 3. Виконані поведінкові перевірки / Completed behavioral tests
 
-1. Додати окремі executable smoke-тести для базових груп, не покладаючись лише на семантичний аналіз.
-2. Перевірити однакові результати для frontend `--check`, генерації C++ та виконання згенерованої програми.
-3. Окремо перевірити граничні випадки Unicode, індексів, порожніх колекцій, помилкових аргументів і файлових помилок.
-4. Лише після проходження тестів оновлювати публічний перелік підтримуваних built-ins.
-5. Не переносити Python → Volia converter, експериментальний Win64/PE backend або непідтверджені функції.
+Публічний CTest-набір містить шість runtime-тестів, які компілюють і запускають згенерований C++:
 
-1. Add separate executable smoke tests for the basic groups instead of relying only on semantic analysis.
-2. Verify consistent results across frontend `--check`, C++ generation, and execution of the generated program.
-3. Test Unicode, index boundaries, empty collections, invalid arguments, and file errors separately.
-4. Update the public supported-builtins list only after the tests pass.
-5. Do not transfer the Python → Volia converter, experimental Win64/PE backend, or unverified functions.
+- `volia_generated_cpp_runtime` — базовий runtime-сценарій;
+- `volia_stable_builtins_runtime` — базові текстові й числові функції;
+- `volia_stable_collections_runtime` — списки та словники;
+- `volia_stable_text_numeric_extended_runtime` — розширені текстові, числові та математичні функції;
+- `volia_stable_collection_mutation_runtime` — зміна списків і словників;
+- `volia_stable_filesystem_runtime` — файлові й каталожні операції, включно з отриманням останньої файлової помилки.
+
+Разом із шістьма frontend-тестами це становить 12 тестів CTest. GitHub Actions run `49087329835` успішно виконав усі 12 тестів на Ubuntu та Windows. Це підтверджує лише перевірені сценарії, а не повноту всього API.
+
+The public CTest suite contains six runtime tests that compile and execute generated C++:
+
+- `volia_generated_cpp_runtime` — basic runtime scenario;
+- `volia_stable_builtins_runtime` — basic text and numeric functions;
+- `volia_stable_collections_runtime` — lists and dictionaries;
+- `volia_stable_text_numeric_extended_runtime` — extended text, numeric, and mathematical functions;
+- `volia_stable_collection_mutation_runtime` — list and dictionary mutation;
+- `volia_stable_filesystem_runtime` — file and directory operations, including retrieval of the last filesystem error.
+
+Together with six frontend tests, the suite contains 12 CTest tests. GitHub Actions run `49087329835` successfully passed all 12 tests on Ubuntu and Windows. This validates the covered scenarios only, not the completeness of the entire API.
+
+## 4. Обмеження перевірки виключених функцій / Limits of excluded-function validation
+
+Імена `підключити`, `виконати_файл` і `виконати_команду` вилучені з публічного реєстру вбудованих функцій. Негативні тести, які намагалися довести їх відхилення через `--check`, було прибрано: режим `--check` не є перевіркою доступності довільних імен функцій на runtime-рівні. Тому публічна документація не повинна стверджувати, що сам frontend гарантовано відхиляє кожен такий виклик.
+
+The names `підключити`, `виконати_файл`, and `виконати_команду` have been removed from the public built-in registry. Negative tests that attempted to prove their rejection through `--check` were removed: `--check` does not validate the runtime availability of arbitrary function names. Public documentation must therefore not claim that the frontend itself rejects every such call.
+
+## 5. Подальша робота / Remaining validation work
+
+1. Розширити поведінкові тести граничних випадків Unicode, індексів, порожніх колекцій і помилкових аргументів.
+2. Перевірити файлові сценарії на додаткових платформах і для помилкових шляхів.
+3. Продовжити звірку реалізацій runtime із семантичним реєстром та документацією.
+4. Не переносити Python → Volia converter, експериментальний Win64/PE backend або непідтверджені функції.
+
+1. Expand behavioral tests for Unicode, index boundaries, empty collections, and invalid arguments.
+2. Validate filesystem scenarios on additional platforms and with invalid paths.
+3. Continue comparing runtime implementations with the semantic registry and documentation.
+4. Do not transfer the Python → Volia converter, experimental Win64/PE backend, or unverified functions.
 
 ## 4. Межі аудиту / Audit limits
 
