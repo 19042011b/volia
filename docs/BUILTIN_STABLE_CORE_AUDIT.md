@@ -137,3 +137,10 @@ A static comparison found a mismatch: the interpreter passed any value's text re
 Статичне зіставлення виявило розбіжність у перетворенні числових значень на текст: інтерпретатор використовував 15 значущих цифр, а native runtime — стандартну точність потоку (зазвичай 6). Це впливало, зокрема, на `текст`, `верхній_регістр` і `нижній_регістр`, коли їхній аргумент був числом. Native runtime тепер використовує 15 значущих цифр, як інтерпретатор. Додано регресійний тест із числом підвищеної точності. Зміни ще не компілювалися й не виконувалися.
 
 A static comparison found a mismatch when converting numeric values to text: the interpreter used 15 significant digits, while the native runtime used the stream's default precision (typically 6). This affected `текст`, `верхній_регістр`, and `нижній_регістр` when given a number. The native runtime now uses 15 significant digits, matching the interpreter. A high-precision numeric regression case was added. These changes have not yet been compiled or executed.
+
+
+## 11. Текстове подання об'єктів / Object text display
+
+Під час перевірки перетворення значень на текст виявлено, що інтерпретатор формував для екземплярів класів описове подання `<об'єкт НазваКласу>` (або `<порожній об'єкт>` для порожнього посилання), тоді як native runtime завершував операцію помилкою. Native runtime узгоджено з інтерпретатором для об'єктів класів. Окремий поведінковий тест для створення класу й перетворення його екземпляра на текст ще не додано; зміна не компілювалася й не виконувалася.
+
+A review of value-to-text conversion found that the interpreter produced a descriptive representation for class instances, `<об'єкт ClassName>` (or `<порожній об'єкт>` for an empty reference), while the native runtime failed the operation. The native runtime now matches the interpreter for class objects. A dedicated behavioral test that creates a class and converts an instance to text has not yet been added; this change has not been compiled or executed.
