@@ -1106,13 +1106,16 @@ public:
             std::ofstream file(path, mode);
             if (!file) {
                 last_fs_error_ = "Не вдалося відкрити файл для запису: " + *path_text;
-                return boolean(false);
+                type_error("Не вдалося відкрити файл для запису");
             }
             file.write(content_text->data(), static_cast<std::streamsize>(content_text->size()));
             file.close();
-            const bool ok = static_cast<bool>(file);
-            last_fs_error_ = ok ? std::string() : "Помилка запису файлу: " + *path_text;
-            return boolean(ok);
+            if (!file) {
+                last_fs_error_ = "Помилка запису файлу: " + *path_text;
+                type_error("Помилка запису файлу");
+            }
+            last_fs_error_.clear();
+            return boolean(true);
         }
         if (name == "створити_папку" || name == "видалити" ||
             name == "список_папки" || name == "інформація_файлу") {
