@@ -36,7 +36,7 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 
 ## 3. Виконані поведінкові перевірки / Completed behavioral tests
 
-Публічний CTest-набір містить сім runtime-тестів, які компілюють і запускають згенерований C++:
+Публічний CTest-набір містить вісім runtime-тестів, які компілюють і запускають згенерований C++:
 
 - `volia_generated_cpp_runtime` — базовий runtime-сценарій;
 - `volia_stable_builtins_runtime` — базові текстові й числові функції;
@@ -44,11 +44,11 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 - `volia_stable_text_numeric_extended_runtime` — розширені текстові, числові та математичні функції;
 - `volia_stable_collection_mutation_runtime` — зміна списків і словників;
 - `volia_stable_filesystem_runtime` — файлові й каталожні операції, включно з отриманням останньої файлової помилки.
-- `volia_stable_core_helpers_runtime` — зрізи списків, універсальний пошук, перший/останній символ тексту та діапазони з додатним і від'ємним кроком.
+- `volia_stable_core_helpers_runtime` — зрізи списків, універсальний пошук, перший/останній символ тексту та діапазони з додатним і від'ємним кроком.\n- `volia_random_integer_codegen_runtime` — генерація C++ і перевірка включних меж `випадкове_ціле`.
 
-Разом із шістьма frontend-тестами це становить 12 тестів CTest. GitHub Actions run `49087329835` успішно виконав усі 12 тестів на Ubuntu та Windows. Це підтверджує лише перевірені сценарії, а не повноту всього API.
+Разом із шістьма frontend-тестами це становить 14 тестів CTest. GitHub Actions run `49089490872` успішно виконав усі 14 тестів на Ubuntu та Windows. Це підтверджує лише перевірені сценарії, а не повноту всього API.
 
-The public CTest suite contains seven runtime tests that compile and execute generated C++:
+The public CTest suite contains eight runtime tests that compile and execute generated C++:
 
 - `volia_generated_cpp_runtime` — basic runtime scenario;
 - `volia_stable_builtins_runtime` — basic text and numeric functions;
@@ -56,14 +56,14 @@ The public CTest suite contains seven runtime tests that compile and execute gen
 - `volia_stable_text_numeric_extended_runtime` — extended text, numeric, and mathematical functions;
 - `volia_stable_collection_mutation_runtime` — list and dictionary mutation;
 - `volia_stable_filesystem_runtime` — file and directory operations, including retrieval of the last filesystem error.
-- `volia_stable_core_helpers_runtime` — list slices, generic containment, first/last text character, and ranges with positive and negative steps.
+- `volia_stable_core_helpers_runtime` — list slices, generic containment, first/last text character, and ranges with positive and negative steps.\n- `volia_random_integer_codegen_runtime` — C++ generation and inclusive-bound checks for `випадкове_ціле`.
 
-Together with six frontend tests, the suite contains 13 CTest tests. GitHub Actions run `49087329835` successfully passed all 12 tests on Ubuntu and Windows. This validates the covered scenarios only, not the completeness of the entire API.
+Together with six frontend tests, the suite contains 14 CTest tests. GitHub Actions run `49089490872` successfully passed all 14 tests on Ubuntu and Windows. This validates the covered scenarios only, not the completeness of the entire API.
 
 
-Окремий тест `випадкове_ціле` поки не включено: виклик цієї функції в програмі smoke-тесту спричинив аварійне завершення frontend під час генерації C++ у CI на Ubuntu. Причину ще не встановлено; функцію не слід вважати поведінково перевіреною для публічного native codegen.
+Проблему генерації для `нехай випадкове = випадкове_ціле(2, 7)` локалізовано й виправлено. Числовий оптимізатор помилково вважав будь-який числовий результат виклику придатним для native numeric lowering, хоча генератор виразів підтримує там лише літерали, ідентифікатори та арифметичні вирази. Тепер оптимізатор перевіряє форму ініціалізатора й залишає виклики у ValueRef runtime. Регресійний тест перевіряє генерацію C++ та включні межі результату. CI `49089366331` підтвердив виправлення; розширений тестовий набір `49089490872` пройшов повністю на Ubuntu та Windows.
 
-A separate `випадкове_ціле` test is not included yet: calling this function in a smoke-test program caused the frontend to terminate with a segmentation fault during C++ generation in Ubuntu CI. The cause has not yet been identified; the function must not be considered behaviorally validated for public native code generation.
+The code-generation issue for `нехай випадкове = випадкове_ціле(2, 7)` has been isolated and fixed. The numeric optimizer incorrectly treated every numeric-returning call as eligible for native numeric lowering, although the expression generator only supports literals, identifiers, and arithmetic expressions there. The optimizer now checks the initializer's shape and leaves calls in the ValueRef runtime path. A regression test checks C++ generation and the function's inclusive result bounds. CI run `49089366331` confirmed the fix; the expanded suite `49089490872` passed on both Ubuntu and Windows.
 
 ## 4. Обмеження перевірки виключених функцій / Limits of excluded-function validation
 
