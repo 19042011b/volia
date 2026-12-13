@@ -37,7 +37,7 @@ A static comparison of the 94 names in the public built-in registry found corres
 
 Під час аудиту виявлено, що `створити_папку` та `список_папки` приховували окремі помилки файлової системи. Обидві реалізації runtime тепер записують помилку в `помилка_файлу()`, зокрема коли шлях для списку не є папкою. `інформація_файлу` перевіряє помилки отримання типу, розміру й часу зміни; відсутній шлях залишається звичайним негативним результатом. Читання перевіряє помилки потоку, а запис і дописування перевіряють також завершення закриття файлу. Обидва runtime узгоджені: помилка відкриття або запису завершує операцію помилкою, а не повертає різні результати залежно від backend. Видалення вважається успішним, якщо операція завершилася без помилки, зокрема коли шлях уже відсутній. `filesystem_smoke.volia` перевіряє метадані каталогу й файлу, існування каталогу, відхилення звичайного файлу як папки, очищення попередньої помилки та відсутній шлях. Ці нові зміни ще не запускалися локально або в CI.
 
-The audit found that `створити_папку` and `список_папки` hid some filesystem errors. Both runtime implementations now record errors through `помилка_файлу()`, including when a listing path is not a directory. `інформація_файлу` checks errors while retrieving path type, size, and modification time; a missing path remains a normal negative result. Reads check stream errors, while writes and appends also check file-close completion. The two runtimes now agree: an open or write failure ends the operation with an error instead of returning backend-dependent results. Deletion is considered successful when the operation completes without an error, including when the path is already absent. `filesystem_smoke.volia` checks directory and file metadata, directory existence, rejection of a regular file as a directory, clearing of a previous error, and a missing path. These changes have not yet been run locally or in CI.
+The audit found that `створити_папку` and `список_папки` hid some filesystem errors. Both runtime implementations now record errors through `помилка_файлу()`, including when a listing path is not a directory. `інформація_файлу` checks errors while retrieving path type, size, and modification time; a missing path remains a normal negative result. Reads check stream errors, while writes and appends also check file-close completion. The two runtimes now agree: an open or write failure ends the operation with an error instead of returning backend-dependent results. Deletion is considered successful when the operation completes without an error, including when the path is already absent. `filesystem_smoke.volia` checks directory and file metadata, directory existence, rejection of a regular file as a directory, clearing of a previous error, and a missing path. These changes have not yet been run locally or in CI. Added assertions also cover insertion/removal index boundaries, reversed slice bounds, and text-splitting edge cases; their execution is not yet verified.
 
 ## 2. Функції, які не можна оголошувати готовими / Functions not to mark as ready
 
@@ -48,7 +48,7 @@ The audit found that `створити_папку` and `список_папки`
 
 ## 3. Виконані поведінкові перевірки / Completed behavioral tests
 
-Публічний CTest-набір налаштовано на дванадцять runtime-тестів, які компілюють і запускають згенерований C++:
+Публічний CTest-набір налаштовано на тринадцять runtime-тестів, які компілюють і запускають згенерований C++:
 
 - `volia_generated_cpp_runtime` — базовий runtime-сценарій;
 - `volia_stable_builtins_runtime` — базові текстові й числові функції;
@@ -61,11 +61,12 @@ The audit found that `створити_папку` and `список_папки`
 - `volia_rejects_invalid_number_conversion` — runtime-відхилення некоректного тексту у `число`;
 - `volia_rejects_negative_square_root` — runtime-відхилення від'ємного аргументу `корінь`;
 - `volia_rejects_reversed_random_bounds` — runtime-відхилення зворотних меж `випадкове_ціле`;
-- `volia_rejects_nonpositive_logarithm` — runtime-відхилення нульового аргументу логарифма.
+- `volia_rejects_nonpositive_logarithm` — runtime-відхилення нульового аргументу логарифма;
+- `volia_rejects_sort_boolean_singleton` — runtime-відхилення сортування одноелементного логічного списку.
 
-Разом із шістьма frontend-тестами конфігурація містить 19 тестів CTest: шість frontend і тринадцять runtime. Після останнього підтвердженого CI run `49089967964` додано п'ять негативних runtime-тестів, виправлено узгодженість сортування одноелементних списків між runtime та додано підтримку обертання Unicode-тексту в інтерпретаторі. Ці зміни ще не запускалися локально або в CI. GitHub Actions не запускаються через вичерпаний ліміт перевірок. Це підтверджує лише раніше перевірені сценарії, а не повноту всього API.
+Разом із шістьма frontend-тестами конфігурація містить 19 тестів CTest: шість frontend і тринадцять runtime. Після останнього підтвердженого CI run `49089967964` додано п'ять негативних runtime-тестів, виправлено узгодженість сортування одноелементних списків між runtime та додано підтримку обертання Unicode-тексту в інтерпретаторі. Ці зміни ще не запускалися локально або в CI. Додані твердження також охоплюють граничні індекси вставлення й видалення, зворотні межі зрізу та крайові випадки розділення тексту; їх виконання не підтверджено. GitHub Actions не запускаються через вичерпаний ліміт перевірок. Це підтверджує лише раніше перевірені сценарії, а не повноту всього API.
 
-The public CTest suite contains eight runtime tests that compile and execute generated C++:
+The public CTest suite contains thirteen runtime tests that compile and execute generated C++:
 
 - `volia_generated_cpp_runtime` — basic runtime scenario;
 - `volia_stable_builtins_runtime` — basic text and numeric functions;
@@ -74,7 +75,8 @@ The public CTest suite contains eight runtime tests that compile and execute gen
 - `volia_stable_collection_mutation_runtime` — list and dictionary mutation;
 - `volia_stable_filesystem_runtime` — file and directory operations, including retrieval of the last filesystem error.
 - `volia_stable_core_helpers_runtime` — list slices, generic containment, first/last text character, ranges with positive and negative steps, Unicode length/indexing/splitting, and empty-collection behavior.
-- `volia_random_integer_codegen_runtime` — C++ generation and inclusive-bound checks for `випадкове_ціле`.
+- `volia_random_integer_codegen_runtime` — C++ generation and inclusive-bound checks for `випадкове_ціле`;
+- Five rejection tests cover invalid number conversion, negative square root, reversed random bounds, nonpositive logarithm, and sorting a singleton boolean list.
 
 Together with six frontend tests, the current CTest configuration contains 18 tests. The previous CI run `49089967964` confirmed 14 tests (six frontend and eight runtime) on Ubuntu and Windows. Four new negative runtime tests were added after that run; their execution has not yet been confirmed. GitHub Actions will not be triggered because the available checks quota has been exhausted. This only validates previously covered scenarios, not the completeness of the entire API.
 
