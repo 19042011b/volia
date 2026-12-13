@@ -1298,6 +1298,9 @@ public:
                 print(entry.second, out);
             }
             out << '}';
+        } else if (const auto* p = std::get_if<ObjectRef>(&value->data)) {
+            if (*p) out << "<об'єкт " << (*p)->class_name << '>';
+            else out << "<порожній об'єкт>";
         } else {
             type_error("Цей тип значення ще не підтримує друк у native codegen API");
         }
