@@ -124,3 +124,9 @@ Static comparison found a mismatch: the interpreter rejected zero and negative a
 Степінь, експонента, синус, косинус і тангенс наразі використовують відповідні стандартні математичні функції C++ в обох runtime. Переповнення експоненти/степеня та нечислові результати степеня не мають окремого узгодженого контракту помилок; не змінювали їхню поведінку без затвердження такого контракту й поведінкових тестів.
 
 Power, exponential, sine, cosine, and tangent currently use the corresponding standard C++ math functions in both runtimes. Overflow in exponentiation/exponential and non-finite power results do not yet have a separately agreed error contract; their behavior was left unchanged pending an explicit contract and behavioral tests.
+
+## 9. Узгодженість перетворення регістру / Case-conversion parity
+
+Статичне зіставлення виявило розбіжність: інтерпретатор передавав будь-яке значення до Unicode-перетворення регістру через його текстове подання, а native runtime вимагав саме текст. Native runtime тепер спочатку використовує спільне текстове подання значення, після чого виконує Unicode-перетворення. До розширеного тесту додано числове та логічне значення. Зміни ще не компілювалися й не виконувалися.
+
+A static comparison found a mismatch: the interpreter passed any value's text representation to Unicode case conversion, while the native runtime required a text value. The native runtime now obtains the shared text representation first and then performs Unicode case conversion. Numeric and boolean regression cases were added to the extended test. These changes have not been compiled or executed.
