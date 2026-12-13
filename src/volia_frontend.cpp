@@ -222,7 +222,7 @@ void expand_imports(Node* program, const std::filesystem::path& source_path,
   program->statements = std::move(expanded);
 }
 }
- // namespace
+ // Namespace / Простір імен
 
 int main(int argc, char** argv) {
   std::string file;
@@ -260,8 +260,8 @@ int main(int argc, char** argv) {
   if (!file.empty()) {
     int wlen = MultiByteToWideChar(CP_ACP, 0, file.c_str(), -1, nullptr, 0);
     if (wlen > 0) {
-      // The Win32 conversion count includes the trailing NUL. Allocate space
-      // for it during conversion, then remove it before storing the path.
+      // The Win32 conversion count includes the trailing NUL. Allocate space / Лічильник перетворення Win32 враховує завершальний нульовий символ. Виділи для нього місце
+      // for it during conversion, then remove it before storing the path. / під час перетворення, а потім прибери його перед збереженням шляху.
       std::wstring wide(static_cast<size_t>(wlen), L'\0');
       if (MultiByteToWideChar(CP_ACP, 0, file.c_str(), -1, wide.data(), wlen) > 0) {
         wide.pop_back();
