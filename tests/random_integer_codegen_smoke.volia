@@ -1,0 +1,2 @@
+// Random integer code generation regression / Регресійний тест генерації випадкового цілого.
+випадкове_ціле(2, 7)
