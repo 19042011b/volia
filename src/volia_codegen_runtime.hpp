@@ -551,6 +551,19 @@ public:
         const auto* list_value = std::get_if<ArrayRef>(&value->data);
         if (!list_value) type_error("Сортування очікує список");
         std::vector<ValueRef> items((*list_value)->begin(), (*list_value)->end());
+        if (!items.empty()) {
+            const bool numeric = items.front() &&
+                std::holds_alternative<double>(items.front()->data);
+            const bool textual = items.front() &&
+                std::holds_alternative<std::string>(items.front()->data);
+            if (!numeric && !textual)
+                type_error("Сортування підтримує лише список чисел або лише тексту");
+            for (const auto& item : items) {
+                if (!item || (numeric && !std::holds_alternative<double>(item->data)) ||
+                    (textual && !std::holds_alternative<std::string>(item->data)))
+                    type_error("Сортування підтримує лише однорідний список чисел або тексту");
+            }
+        }
         std::sort(items.begin(), items.end(), [this](const ValueRef& a, const ValueRef& b) {
             return less(a, b);
         });
