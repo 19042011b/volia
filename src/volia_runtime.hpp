@@ -671,18 +671,6 @@ class Interpreter {
             "Функція 'порожньо' не приймає аргументів");
           return make();
         }
-        if (name == "підключити" || name == "виконати_файл") {
-          if (arguments.size() != 1)
-            fail("VOLIA_ARGUMENT_COUNT", "Функція '" + name +
-              "' очікує шлях до одного файлу .volia");
-          auto requested = std::get_if<std::string>(&arguments[0]->data);
-          if (!requested) fail("VOLIA_TYPE_ERROR", "Шлях модуля має бути текстом");
-          Node import_node;
-          import_node.type = "Import";
-          import_node.raw.emplace_back("path", jsonq(*requested));
-          execute_import(&import_node);
-          return boolean(true);
-        }
         // Collection and text built-ins share one contract in the new runtime. / Вбудовані функції колекцій і тексту використовують спільний контракт у новому runtime.
         if (functions.find(name) == functions.end()) {
           auto arity = [&](std::size_t expected) {
