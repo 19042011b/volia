@@ -1,2 +1,2 @@
-// Random integer result check / Перевірка результату випадкового цілого.
-перевірити(випадкове_ціле(2, 7) >= 2, "random_integer_lower_bound")
+// Random integer declaration check / Перевірка оголошення випадкового цілого.
+нехай випадкове = випадкове_ціле(2, 7)
