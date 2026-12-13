@@ -12,6 +12,14 @@ target_include_directories(volia_frontend PRIVATE
 
 target_compile_features(volia_frontend PRIVATE cxx_std_17)
 
+# Standalone interpreter CLI / Окремий CLI-інтерпретатор.
+add_executable(volia_run src/volia_run.cpp)
+target_include_directories(volia_run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(volia_run PRIVATE cxx_std_17)
+if(WIN32)
+    target_link_libraries(volia_run PRIVATE shell32)
+endif()
+
 enable_testing()
 
 function(add_volia_runtime_smoke target_name source_name test_name)
