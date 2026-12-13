@@ -22,7 +22,7 @@ The Volia 0.1 preparation branch currently contains:
 - the runtime memory-management core;
 - a public C++ frontend with no Python-converter dependency.
 
-The public frontend supports `--tokens`, `--ast`, `--check`, `--ir`, and `--cpp` modes. The runtime required to execute generated C++ and the complete standard-library set are still under audit and are not yet considered finished parts of this publication.
+The public frontend supports `--tokens`, `--ast`, `--check`, `--ir`, and `--cpp` modes. The runtime headers required to execute generated C++ have been transferred; CI is currently validating their integration by compiling and running generated code. The complete standard-library set and optional GUI/AI components are not yet part of the public build.
 
 ## Excluded from the public version
 
