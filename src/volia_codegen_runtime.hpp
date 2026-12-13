@@ -1091,8 +1091,8 @@ public:
         if (name == "прочитати_файл" || name == "записати_файл" ||
             name == "дописати_файл" || name == "файл_існує") {
             require((name == "прочитати_файл" || name == "файл_існує") ? 1 : 2);
-            const auto* path_text = args[0] ? std::get_if<std::string>(&args[0]->data) : nullptr;
-            if (!path_text) type_error("Шлях до файлу має бути текстом");
+            const ValueRef path_value = to_text(args[0]);
+            const auto* path_text = std::get_if<std::string>(&path_value->data);
             const std::filesystem::path path = std::filesystem::u8path(*path_text);
             if (name == "файл_існує") {
                 std::error_code ec;
@@ -1137,8 +1137,8 @@ public:
         if (name == "створити_папку" || name == "видалити" ||
             name == "список_папки" || name == "інформація_файлу") {
             require(1);
-            const auto* path_text = args[0] ? std::get_if<std::string>(&args[0]->data) : nullptr;
-            if (!path_text) type_error("Шлях має бути текстом");
+            const ValueRef path_value = to_text(args[0]);
+            const auto* path_text = std::get_if<std::string>(&path_value->data);
             const std::filesystem::path path = std::filesystem::u8path(*path_text);
             std::error_code ec;
             if (name == "створити_папку") {
@@ -1216,11 +1216,12 @@ public:
         }
         if (name == "перейменувати" || name == "копіювати" || name == "перемістити") {
             require(2);
-            const auto* from_text = args[0] ? std::get_if<std::string>(&args[0]->data) : nullptr;
-            const auto* to_text = args[1] ? std::get_if<std::string>(&args[1]->data) : nullptr;
-            if (!from_text || !to_text) type_error("Шляхи мають бути текстом");
+            const ValueRef from_value = to_text(args[0]);
+            const ValueRef to_value = to_text(args[1]);
+            const auto* from_text = std::get_if<std::string>(&from_value->data);
+            const auto* to_text_value = std::get_if<std::string>(&to_value->data);
             const auto from = std::filesystem::u8path(*from_text);
-            const auto to = std::filesystem::u8path(*to_text);
+            const auto to = std::filesystem::u8path(*to_text_value);
             std::error_code ec;
             if (name == "перейменувати") {
                 std::filesystem::rename(from, to, ec);
