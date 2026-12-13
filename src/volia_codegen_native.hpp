@@ -1074,9 +1074,40 @@ public:
     // Обережна спеціалізація: глобальна змінна модуля стає native double лише тоді, / Conservative specialization: a module global is native double only when
     // коли семантичний аналіз підтверджує числовий тип ініціалізатора, кожного читання й запису. / semantic analysis proves its initializer, every read, and every write numeric.
     std::unordered_set<std::string> numeric_candidates;
+    // Native numeric lowering currently supports literals, numeric identifiers,
+    // unary +/- and binary +, -, *. Calls and other expressions must stay ValueRef.
+    // Нативне числове зниження наразі підтримує літерали, числові ідентифікатори,
+    // унарні +/- та бінарні +, -, *. Виклики й інші вирази залишаються ValueRef.
+    std::function<bool(const Node*)> safe_native_numeric_initializer =
+        [&](const Node* expression) -> bool {
+      if (!expression) return false;
+      if (expression->type == "Number") return true;
+      if (expression->type == "Identifier") {
+        const std::string key = value_global_key(
+            expression->module_id, decoded(expression, "name"));
+        return is_numeric_type(expression) && numeric_candidates.count(key);
+      }
+      if (expression->type == "Unary") {
+        const std::string operation = op(expression);
+        return (operation == "+" || operation == "-") &&
+               safe_native_numeric_initializer(child(expression, "operand"));
+      }
+      if (expression->type == "Binary") {
+        const std::string operation = op(expression);
+        return (operation == "+" || operation == "-" || operation == "*") &&
+               safe_native_numeric_initializer(child(expression, "left")) &&
+               safe_native_numeric_initializer(child(expression, "right"));
+      }
+      return false;
+    };
     for (const Node* item : root->statements) {
-      if (item && item->type == "Let" && is_numeric_type(child(item, "value")))
-        numeric_candidates.insert(value_global_key(item->module_id, decoded(item, "name")));
+      if (!item || item->type != "Let") continue;
+      const Node* initializer = child(item, "value");
+      const std::string key =
+          value_global_key(item->module_id, decoded(item, "name"));
+      if (is_numeric_type(initializer) &&
+          safe_native_numeric_initializer(initializer))
+        numeric_candidates.insert(key);
     }
     std::function<void(const Node*)> validate_numeric = [&](const Node* node) {
       if (!node) return;
