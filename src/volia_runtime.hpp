@@ -16,6 +16,9 @@
 #include "volia_runtime_core.hpp"
 
 #ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <process.h>
 #endif
