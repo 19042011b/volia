@@ -660,6 +660,8 @@ public:
             if (!std::isfinite(lower) || !std::isfinite(upper) ||
                 std::floor(lower) != lower || std::floor(upper) != upper ||
                 lower < static_cast<double>(std::numeric_limits<int>::min()) ||
+                lower > static_cast<double>(std::numeric_limits<int>::max()) ||
+                upper < static_cast<double>(std::numeric_limits<int>::min()) ||
                 upper > static_cast<double>(std::numeric_limits<int>::max()))
                 type_error("Межі випадкового цілого мають бути цілими числами в межах int");
             if (lower > upper) type_error("Мінімальна межа не може перевищувати максимальну");
