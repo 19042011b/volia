@@ -1189,22 +1189,55 @@ class Interpreter {
               return string(volia_last_fs_error);
             }
             if (name == "інформація_файлу") {
-             arity(1);
-             std::filesystem::path p(std::filesystem::u8path(display(arguments[0])));
-             std::error_code ec;
-             bool exists = std::filesystem::exists(p, ec);
-             bool isDir = std::filesystem::is_directory(p, ec);
-             std::uintmax_t size = 0;
-             if (exists && !isDir) size = std::filesystem::file_size(p, ec);
-             double stamp = 0;
-             if (exists) { auto mt = std::filesystem::last_write_time(p, ec); if (!ec) stamp = (double)mt.time_since_epoch().count(); }
-             auto values = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
-             values->push_back(boolean(exists));
-             values->push_back(boolean(isDir));
-             values->push_back(number((double)size));
-             values->push_back(number(stamp));
-             return array(values);
-           }
+              arity(1);
+              const std::string requested_path = display(arguments[0]);
+              std::filesystem::path p(std::filesystem::u8path(requested_path));
+              std::error_code ec;
+              const bool exists = std::filesystem::exists(p, ec);
+              bool isDir = false;
+              std::uintmax_t size = 0;
+              double stamp = 0;
+            
+              if (ec) {
+                volia_last_fs_error = "Не вдалося отримати відомості про файл '" +
+                  requested_path + "': " + ec.message();
+              } else if (exists) {
+                isDir = std::filesystem::is_directory(p, ec);
+                if (ec) {
+                  volia_last_fs_error = "Не вдалося визначити тип шляху '" +
+                    requested_path + "': " + ec.message();
+                } else {
+                  if (!isDir) {
+                    size = std::filesystem::file_size(p, ec);
+                    if (ec) {
+                      volia_last_fs_error = "Не вдалося отримати розмір '" +
+                        requested_path + "': " + ec.message();
+                      size = 0;
+                    }
+                  }
+                  if (!ec) {
+                    const auto modified = std::filesystem::last_write_time(p, ec);
+                    if (!ec) {
+                      stamp = static_cast<double>(modified.time_since_epoch().count());
+                      volia_last_fs_error.clear();
+                    } else {
+                      volia_last_fs_error = "Не вдалося отримати час зміни '" +
+                        requested_path + "': " + ec.message();
+                    }
+                  }
+                }
+              } else {
+                // A missing path is a valid negative result, not an I/O failure.
+                volia_last_fs_error.clear();
+              }
+            
+              auto values = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
+              values->push_back(boolean(exists && !ec));
+              values->push_back(boolean(isDir));
+              values->push_back(number(static_cast<double>(size)));
+              values->push_back(number(stamp));
+              return array(values);
+            }
            if (name == "лексеми") {
              arity(1);
              const std::string& input = require_text(0);
