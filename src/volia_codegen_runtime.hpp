@@ -777,7 +777,11 @@ public:
             require(1); return number(std::tan(number_value(args[0])));
         }
         if (name == "log" || name == "лог") {
-            require(1); return number(std::log(number_value(args[0])));
+            require(1);
+            const double input = number_value(args[0]);
+            if (input <= 0.0)
+                type_error("Логарифм визначений лише для додатних чисел");
+            return number(std::log(input));
         }
         if (name == "exp" || name == "експонента") {
             require(1); return number(std::exp(number_value(args[0])));
