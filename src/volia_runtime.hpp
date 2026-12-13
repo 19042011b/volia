@@ -1077,17 +1077,24 @@ class Interpreter {
             const std::string requested_path = display(arguments[0]);
             const std::filesystem::path path = std::filesystem::u8path(requested_path);
             if (name == "файл_існує") {
-              std::ifstream probe(path, std::ios::binary);
-              return boolean(static_cast<bool>(probe));
+              std::error_code ec;
+              const bool exists = std::filesystem::exists(path, ec);
+              volia_last_fs_error = ec ? ec.message() : std::string();
+              return boolean(exists && !ec);
             }
             if (name == "прочитати_файл") {
               std::ifstream file(path, std::ios::binary);
-              if (!file) fail("VOLIA_FILE_READ_FAILED", "Не вдалося прочитати файл '" +
-                requested_path + "'");
+              if (!file) {
+                volia_last_fs_error = "Не вдалося прочитати файл '" + requested_path + "'";
+                fail("VOLIA_FILE_READ_FAILED", volia_last_fs_error);
+              }
               std::ostringstream buffer;
               buffer << file.rdbuf();
-              if (file.bad()) fail("VOLIA_FILE_READ_FAILED", "Помилка під час читання файлу '" +
-                requested_path + "'");
+              if (file.bad()) {
+                volia_last_fs_error = "Помилка під час читання файлу '" + requested_path + "'";
+                fail("VOLIA_FILE_READ_FAILED", volia_last_fs_error);
+              }
+              volia_last_fs_error.clear();
               return string(buffer.str());
             }
             const std::ios::openmode mode =
@@ -1096,20 +1103,30 @@ class Interpreter {
                 : (std::ios::out | std::ios::binary | std::ios::app);
             std::ofstream file(path, mode);
             if (name == "записати_файл") {
-              if (!file) fail("VOLIA_FILE_WRITE_FAILED", "Не вдалося записати файл '" +
-                requested_path + "'");
+              if (!file) {
+                volia_last_fs_error = "Не вдалося записати файл '" + requested_path + "'";
+                fail("VOLIA_FILE_WRITE_FAILED", volia_last_fs_error);
+              }
               file << display(arguments[1]);
               file.close();
-              if (!file) fail("VOLIA_FILE_WRITE_FAILED", "Помилка під час запису файлу '" +
-                requested_path + "'");
+              if (!file) {
+                volia_last_fs_error = "Помилка під час запису файлу '" + requested_path + "'";
+                fail("VOLIA_FILE_WRITE_FAILED", volia_last_fs_error);
+              }
+              volia_last_fs_error.clear();
               return boolean(true);
             }
-            if (!file) fail("VOLIA_FILE_APPEND_FAILED", "Не вдалося відкрити файл для дописування '"
-              + requested_path + "'");
+            if (!file) {
+              volia_last_fs_error = "Не вдалося відкрити файл для дописування '" + requested_path + "'";
+              fail("VOLIA_FILE_APPEND_FAILED", volia_last_fs_error);
+            }
             file << display(arguments[1]);
             file.close();
-            if (!file) fail("VOLIA_FILE_APPEND_FAILED", "Помилка під час дописування файлу '" +
-              requested_path + "'");
+            if (!file) {
+              volia_last_fs_error = "Помилка під час дописування файлу '" + requested_path + "'";
+              fail("VOLIA_FILE_APPEND_FAILED", volia_last_fs_error);
+            }
+            volia_last_fs_error.clear();
             return boolean(true);
           }
            if (name == "створити_папку") {
