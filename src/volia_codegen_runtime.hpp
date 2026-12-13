@@ -569,7 +569,7 @@ public:
         return text(std::string(first_char, last_char));
     }
 
-    // Single dispatch surface for generated expressions. All results remain ValueRef.
+    // Single dispatch surface for generated expressions. All results remain ValueRef. / Єдина точка диспетчеризації згенерованих виразів. Усі результати залишаються ValueRef.
     ValueRef binary(const std::string& operation,
                     const ValueRef& left, const ValueRef& right) {
         if (operation == "+") return add(left, right);
@@ -591,7 +591,7 @@ public:
         type_error("Непідтримуваний бінарний оператор у native codegen");
     }
 
-    // Lazy logical helpers preserve Volia short-circuit evaluation.
+    // Lazy logical helpers preserve Volia short-circuit evaluation. / Ліниві логічні допоміжні функції зберігають коротке обчислення виразів Volia.
     template <typename Left, typename Right>
     ValueRef logical_and(Left&& left, Right&& right) {
         ValueRef first_value = left();
