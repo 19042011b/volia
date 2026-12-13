@@ -27,3 +27,11 @@
 перевірити(ceil(3.1) == 4, "text_numeric_case_25")
 перевірити(len("abc") == 3, "text_numeric_case_26")
 перевірити(range(3) == [0, 1, 2], "text_numeric_case_27")
+
+// Force math calls through the generated runtime path / Примусово перевіряємо виклики через runtime.
+нехай аргумент = 0.5
+перевірити(абс(син(аргумент) - 0.4794255386) < 0.000001, "runtime_sin_variable")
+перевірити(абс(кос(аргумент) - 0.8775825619) < 0.000001, "runtime_cos_variable")
+перевірити(абс(тан(аргумент) - 0.5463024898) < 0.000001, "runtime_tan_variable")
+перевірити(абс(лог(аргумент) - (-0.6931471806)) < 0.000001, "runtime_log_variable")
+перевірити(абс(експонента(аргумент) - 1.6487212707) < 0.000001, "runtime_exp_variable")
