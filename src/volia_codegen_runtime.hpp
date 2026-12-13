@@ -695,9 +695,9 @@ public:
         }
         if (name == "верхній_регістр" || name == "нижній_регістр") {
             require(1);
-            if (!args[0]) type_error("Порожнє текстове значення");
-            const auto* value = std::get_if<std::string>(&args[0]->data);
-            if (!value) type_error("Перетворення регістру очікує текст");
+            const ValueRef text_value = to_text(args[0]);
+            const auto* value = std::get_if<std::string>(&text_value->data);
+            if (!value) type_error("Не вдалося отримати текстове подання значення");
             return text(name == "верхній_регістр"
                 ? volia_unicode::uppercase(*value)
                 : volia_unicode::lowercase(*value));
