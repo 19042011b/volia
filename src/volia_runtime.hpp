@@ -24,7 +24,7 @@
 #endif
 
 // Thread-local last filesystem error used by runtime built-ins. / Потоково-локальна остання помилка файлових вбудованих функцій.
-static std::string volia_last_fs_error;
+static thread_local std::string volia_last_fs_error;
 
 #ifdef VOLIA_GUI_ENABLED
 #include "volia_gui/volia_gui_bindings.hpp"
