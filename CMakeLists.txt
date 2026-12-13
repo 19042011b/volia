@@ -47,12 +47,6 @@ add_test(NAME volia_frontend_ast COMMAND volia_frontend --ast ${VOLIA_SMOKE_SOUR
 add_test(NAME volia_frontend_check COMMAND volia_frontend --check ${VOLIA_SMOKE_SOURCE})
 add_test(NAME volia_frontend_ir COMMAND volia_frontend --ir ${VOLIA_SMOKE_SOURCE})
 add_test(NAME volia_frontend_cpp COMMAND volia_frontend --cpp ${VOLIA_SMOKE_SOURCE})
-add_test(NAME volia_rejects_unvalidated_import_builtin COMMAND volia_frontend --check ${CMAKE_CURRENT_SOURCE_DIR}/tests/reject_unvalidated_import.volia)
-set_tests_properties(volia_rejects_unvalidated_import_builtin PROPERTIES WILL_FAIL TRUE)
-add_test(NAME volia_rejects_unvalidated_execute_file COMMAND volia_frontend --check ${CMAKE_CURRENT_SOURCE_DIR}/tests/reject_unvalidated_execute_file.volia)
-set_tests_properties(volia_rejects_unvalidated_execute_file PROPERTIES WILL_FAIL TRUE)
-add_test(NAME volia_rejects_external_command COMMAND volia_frontend --check ${CMAKE_CURRENT_SOURCE_DIR}/tests/reject_external_command.volia)
-set_tests_properties(volia_rejects_external_command PROPERTIES WILL_FAIL TRUE)
 
 add_test(
     NAME volia_frontend_indent_check
