@@ -44,7 +44,8 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 - `volia_stable_text_numeric_extended_runtime` — розширені текстові, числові та математичні функції;
 - `volia_stable_collection_mutation_runtime` — зміна списків і словників;
 - `volia_stable_filesystem_runtime` — файлові й каталожні операції, включно з отриманням останньої файлової помилки.
-- `volia_stable_core_helpers_runtime` — зрізи списків, універсальний пошук, перший/останній символ тексту та діапазони з додатним і від'ємним кроком.\n- `volia_random_integer_codegen_runtime` — генерація C++ і перевірка включних меж `випадкове_ціле`.
+- `volia_stable_core_helpers_runtime` — зрізи списків, універсальний пошук, перший/останній символ тексту та діапазони з додатним і від'ємним кроком.
+- `volia_random_integer_codegen_runtime` — генерація C++ і перевірка включних меж `випадкове_ціле`.
 
 Разом із шістьма frontend-тестами це становить 14 тестів CTest. GitHub Actions run `49089490872` успішно виконав усі 14 тестів на Ubuntu та Windows. Це підтверджує лише перевірені сценарії, а не повноту всього API.
 
@@ -56,7 +57,8 @@ The public CTest suite contains eight runtime tests that compile and execute gen
 - `volia_stable_text_numeric_extended_runtime` — extended text, numeric, and mathematical functions;
 - `volia_stable_collection_mutation_runtime` — list and dictionary mutation;
 - `volia_stable_filesystem_runtime` — file and directory operations, including retrieval of the last filesystem error.
-- `volia_stable_core_helpers_runtime` — list slices, generic containment, first/last text character, and ranges with positive and negative steps.\n- `volia_random_integer_codegen_runtime` — C++ generation and inclusive-bound checks for `випадкове_ціле`.
+- `volia_stable_core_helpers_runtime` — list slices, generic containment, first/last text character, and ranges with positive and negative steps.
+- `volia_random_integer_codegen_runtime` — C++ generation and inclusive-bound checks for `випадкове_ціле`.
 
 Together with six frontend tests, the suite contains 14 CTest tests. GitHub Actions run `49089490872` successfully passed all 14 tests on Ubuntu and Windows. This validates the covered scenarios only, not the completeness of the entire API.
 
