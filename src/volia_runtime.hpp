@@ -1196,53 +1196,6 @@ class Interpreter {
              values->push_back(number(stamp));
              return array(values);
            }
-#ifdef _WIN32
-           // Виконання зовнішньої команди (синхронне, захоплення stdout/stderr).
-           if (name == "виконати_команду") {
-             arity(1);
-             const std::string command = display(arguments[0]);
-             std::string stdoutText, stderrText;
-             int exitCode = -1;
-             SECURITY_ATTRIBUTES sa{}; sa.nLength = sizeof(sa); sa.bInheritHandle = TRUE;
-             HANDLE hStdOutRead = nullptr, hStdOutWrite = nullptr;
-             HANDLE hStdErrRead = nullptr, hStdErrWrite = nullptr;
-             CreatePipe(&hStdOutRead, &hStdOutWrite, &sa, 0);
-             CreatePipe(&hStdErrRead, &hStdErrWrite, &sa, 0);
-             SetHandleInformation(hStdOutRead, HANDLE_FLAG_INHERIT, 0);
-             SetHandleInformation(hStdErrRead, HANDLE_FLAG_INHERIT, 0);
-             STARTUPINFOA si{}; si.cb = sizeof(si); si.dwFlags = STARTF_USESTDHANDLES;
-             si.hStdOutput = hStdOutWrite; si.hStdError = hStdErrWrite; si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-             PROCESS_INFORMATION pi{};
-             std::vector<char> cmd(command.begin(), command.end()); cmd.push_back('\x00');
-             const BOOL ok = CreateProcessA(nullptr, cmd.data(), nullptr, nullptr, TRUE,
-               CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
-             if (hStdOutWrite) CloseHandle(hStdOutWrite);
-             if (hStdErrWrite) CloseHandle(hStdErrWrite);
-             if (!ok) {
-               volia_last_fs_error = "Не вдалося запустити команду";
-               if (hStdOutRead) CloseHandle(hStdOutRead);
-               if (hStdErrRead) CloseHandle(hStdErrRead);
-               auto arr = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
-               arr->push_back(number(-1));
-               arr->push_back(string(""));
-               arr->push_back(string("Не вдалося запустити команду"));
-               return array(arr);
-             }
-             char buf[4096]; DWORD read = 0;
-             while (ReadFile(hStdOutRead, buf, sizeof(buf), &read, nullptr) && read > 0) stdoutText.append(buf, read);
-             while (ReadFile(hStdErrRead, buf, sizeof(buf), &read, nullptr) && read > 0) stderrText.append(buf, read);
-             WaitForSingleObject(pi.hProcess, INFINITE);
-             DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
-             exitCode = (int)code;
-             CloseHandle(pi.hProcess); CloseHandle(pi.hThread);
-             CloseHandle(hStdOutRead); CloseHandle(hStdErrRead);
-             auto arr = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
-             arr->push_back(number(exitCode));
-             arr->push_back(string(stdoutText));
-             arr->push_back(string(stderrText));
-             return array(arr);
-           }
-#endif
            if (name == "лексеми") {
              arity(1);
              const std::string& input = require_text(0);
