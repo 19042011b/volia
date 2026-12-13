@@ -176,3 +176,10 @@ Examples confirmed by static comparison:
 - exceeding a list-size limit during append/insert: the interpreter uses `VOLIA_COLLECTION_LIMIT`, while the native runtime raises a generic error.
 
 This does not establish a difference in successful operation results, but it means diagnostics and programmatic error handling are not fully compatible between backends. A complete fix requires a consistent native runtime error type carrying an error code and, where possible, source position; merely changing message text would not restore that contract. The error model change is deferred to avoid introducing a partial system. Compilation and behavioral tests have not been performed.
+
+
+## 15. Межі випадкового цілого / Random-integer bounds
+
+Статичне зіставлення виявило спільну помилку перевірки діапазону в обох runtime: нижня межа перевірялася лише на вихід за мінімум int, а верхня — лише на вихід за максимум int. Через це нижня межа могла перевищувати максимум, а верхня — бути меншою за мінімум. Обидва runtime тепер перевіряють кожну межу на повний діапазон int. Додано два негативні сценарії для цих протилежних випадків і зареєстровано їх у CTest. Компіляція та виконання тестів не проводилися.
+
+Static comparison found a shared range-validation bug in both runtimes: the lower bound was checked only against the minimum of int, while the upper bound was checked only against the maximum. As a result, the lower bound could exceed the maximum, and the upper bound could be below the minimum. Both runtimes now validate each bound against the full int range. Two negative scenarios cover these opposite cases and are registered in CTest. Compilation and test execution have not been performed.
