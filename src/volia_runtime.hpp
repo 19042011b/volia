@@ -1232,7 +1232,7 @@ class Interpreter {
               }
             
               auto values = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
-              values->push_back(boolean(exists && !ec));
+              values->push_back(boolean(exists));
               values->push_back(boolean(isDir));
               values->push_back(number(static_cast<double>(size)));
               values->push_back(number(stamp));
