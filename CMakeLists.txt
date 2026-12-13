@@ -89,6 +89,11 @@ add_test(
     COMMAND volia_run ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_smoke.volia
 )
 
+add_test(
+    NAME volia_run_cli_indent_smoke
+    COMMAND volia_run --syntax=indent ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke_indent.volia
+)
+
 if(MSVC)
     target_compile_options(volia_frontend PRIVATE /W4 /permissive-)
 else()
