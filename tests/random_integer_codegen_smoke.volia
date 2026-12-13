@@ -1,2 +1,2 @@
-// Random integer code generation regression / Регресійний тест генерації випадкового цілого.
-випадкове_ціле(2, 7)
+// Random integer result check / Перевірка результату випадкового цілого.
+перевірити(випадкове_ціле(2, 7) >= 2, "random_integer_lower_bound")
