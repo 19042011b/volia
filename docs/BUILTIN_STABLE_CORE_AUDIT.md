@@ -29,11 +29,10 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 
 ## 2. Функції, які не можна оголошувати готовими / Functions not to mark as ready
 
-- `підключити` — відсутня реалізація у публічному native runtime, тому функцію вилучено з публічного семантичного реєстру.
-- `виконати_файл` — відсутня реалізація у публічному native runtime, тому функцію вилучено з публічного семантичного реєстру.
+- `підключити` та `виконати_файл` мали спільний шлях завантаження модуля, але його поведінку не було покрито публічними тестами. Обидва імені вилучено з публічного runtime та семантичного реєстру до окремої перевірки контракту імпорту.
 - `виконати_команду` — вилучено з публічного runtime та семантичного реєстру. Запуск довільних зовнішніх команд потребує окремого дизайну безпеки, обмежень і тестування; до стабільного ядра він не входить.
 
-`підключити` and `виконати_файл` have no implementation in the public native runtime and have therefore been removed from the public semantic registry. `виконати_команду` has been removed from both the public runtime and registry. Arbitrary external command execution requires a separate security, restriction, and testing design and is not part of the stable core.
+`підключити` and `виконати_файл` previously shared a module-loading path, but that behavior was not covered by public tests. Both names have been removed from the public runtime and semantic registry pending a separate import-contract review. `виконати_команду` has been removed from both the public runtime and registry. Arbitrary external command execution requires a separate security, restriction, and testing design and is not part of the stable core.
 
 ## 3. Наступні перевірки / Next validation work
 
