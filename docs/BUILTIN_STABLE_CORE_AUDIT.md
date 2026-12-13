@@ -108,3 +108,13 @@ The names `підключити`, `виконати_файл`, and `викона
 Цей документ фіксує статичне зіставлення реєстру та runtime. Він не заявляє про повну сумісність усіх псевдонімів, усіх платформних файлових сценаріїв або всіх граничних випадків. Наявність реалізації у runtime не замінює поведінковий тест.
 
 This document records a static comparison of the registry and runtime. It does not claim full compatibility for every alias, platform-specific file scenario, or edge case. A runtime implementation does not replace behavioral testing.
+
+## 7. Математичні функції / Mathematical functions
+
+Статичне зіставлення виявило розбіжність: інтерпретатор відхиляв нульовий і від'ємний аргументи `лог`/`log`, тоді як прямий native-runtime dispatch викликав `std::log` без перевірки. Native runtime виправлено: обидва варіанти імені тепер вимагають додатного аргументу. Додано окремий негативний тест для від'ємного аргументу та зареєстровано його в CTest. Разом із наявним тестом нульового аргументу це охоплює обидві недопустимі області. Тестування не виконувалося.
+
+Static comparison found a mismatch: the interpreter rejected zero and negative arguments to `лог`/`log`, while direct native-runtime dispatch called `std::log` without a guard. The native runtime is now fixed: both names require a positive argument. A separate negative-input rejection test was added and registered in CTest. Together with the existing zero-input test, both invalid domains are covered. Tests have not been executed.
+
+Степінь, експонента, синус, косинус і тангенс наразі використовують відповідні стандартні математичні функції C++ в обох runtime. Переповнення експоненти/степеня та нечислові результати степеня не мають окремого узгодженого контракту помилок; не змінювали їхню поведінку без затвердження такого контракту й поведінкових тестів.
+
+Power, exponential, sine, cosine, and tangent currently use the corresponding standard C++ math functions in both runtimes. Overflow in exponentiation/exponential and non-finite power results do not yet have a separately agreed error contract; their behavior was left unchanged pending an explicit contract and behavioral tests.
