@@ -1173,7 +1173,13 @@ class Interpreter {
              } catch(...) {}
              return array(values);
            }
-           if (name == "інформація_файлу") {
+           // Return the most recent filesystem operation error.
+// Повертає помилку останньої файлової операції.
+            if (name == "помилка_файлу") {
+              arity(0);
+              return string(volia_last_fs_error);
+            }
+            if (name == "інформація_файлу") {
              arity(1);
              std::filesystem::path p(std::filesystem::u8path(display(arguments[0])));
              std::error_code ec;
