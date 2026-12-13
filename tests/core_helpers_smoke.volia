@@ -1,2 +1,6 @@
-// Additional stable core helper / Додаткова функція стабільного ядра.
+// Additional stable core helpers / Додаткові функції стабільного ядра.
 перевірити(містить([1, 2, 3], 2), "contains_list_item")
+перевірити(містить("Воля", "оля"), "contains_text_fragment")
+перевірити(перший("Воля") == "В", "first_text_character")
+перевірити(останній("Воля") == "я", "last_text_character")
+перевірити(діапазон(1, 6, 2) == [1, 3, 5], "range_positive_step")
