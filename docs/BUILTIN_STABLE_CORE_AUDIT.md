@@ -134,9 +134,9 @@ A static comparison found a mismatch: the interpreter passed any value's text re
 
 ## 10. Точність текстового подання чисел / Numeric text-display precision
 
-Статичне зіставлення виявило розбіжність у перетворенні числових значень на текст: інтерпретатор використовував 15 значущих цифр, а native runtime — стандартну точність потоку (зазвичай 6). Це впливало, зокрема, на `текст`, `верхній_регістр` і `нижній_регістр`, коли їхній аргумент був числом. Native runtime тепер використовує 15 значущих цифр, як інтерпретатор. Додано регресійний тест із числом підвищеної точності. Зміни ще не компілювалися й не виконувалися.
+Статичне зіставлення виявило розбіжність у перетворенні числових значень на текст: інтерпретатор використовував 15 значущих цифр, а native runtime — стандартну точність потоку (зазвичай 6). Це впливало, зокрема, на `текст`, `верхній_регістр` і `нижній_регістр`, коли їхній аргумент був числом. Native runtime тепер використовує 15 значущих цифр, як інтерпретатор. Додано регресійний тест із числом підвищеної точності. Додаткові неперевірені сценарії охоплюють текстове подання списків, словників і вкладених колекцій, зокрема стабільний порядок ключів словника. Зміни ще не компілювалися й не виконувалися.
 
-A static comparison found a mismatch when converting numeric values to text: the interpreter used 15 significant digits, while the native runtime used the stream's default precision (typically 6). This affected `текст`, `верхній_регістр`, and `нижній_регістр` when given a number. The native runtime now uses 15 significant digits, matching the interpreter. A high-precision numeric regression case was added. These changes have not yet been compiled or executed.
+A static comparison found a mismatch when converting numeric values to text: the interpreter used 15 significant digits, while the native runtime used the stream's default precision (typically 6). This affected `текст`, `верхній_регістр`, and `нижній_регістр` when given a number. The native runtime now uses 15 significant digits, matching the interpreter. A high-precision numeric regression case was added. Additional unverified cases cover text formatting of lists, dictionaries, and nested collections, including deterministic dictionary key order. These changes have not yet been compiled or executed.
 
 
 ## 11. Текстове подання об'єктів / Object text display
