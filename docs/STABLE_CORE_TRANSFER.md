@@ -147,7 +147,7 @@ The files were fetched again from the public branch after committing and their S
 
 ## Runtime headers transferred / Перенесені заголовки runtime
 
-- `src/volia_runtime_core.hpp` — public memory/context allocator core. Source: `volia_runtime_core.hpp` at `10134bbb1291c31bcd3bcdd88931a8dc2eaa004` (private source revision recorded in transfer history). Public content SHA: `9e864ac1e0ae8383ab7f1c58dc3b2255e640f7d4`.
+- `src/volia_runtime_core.hpp` — public memory/context allocator core. Source: `volia_runtime_core.hpp` at `10134bbb1291c31bcd7f889847fafcabc4a14188` (private source revision recorded in transfer history). Public content SHA: `9e864ac1e0ae8383ab7f1c58dc3b2255e640f7d4`.
 - `src/volia_runtime.hpp` — runtime value model, evaluator, built-ins, imports, and platform process support. Private source blob: `dd49ce905ae3133db0e3a5ae1492a485fa55289d`. Public content SHA: `b9fc041c52e718e30c6d94018338a4a0c585b5cd`.
 - `src/volia_codegen_runtime.hpp` — public adapter used by generated C++ output. Private source blob: `db952222c3b02c38d9d92318b210d2cd402166cf`. Public content SHA: `f2107ad06a1ffc583f0736490b17cea23d6ea862`.
 - Runtime error codes now have English companion messages alongside Ukrainian diagnostics. The native codegen adapter also maps its common type/runtime errors to English. / Коди помилок runtime тепер мають англійські відповідники поряд з українськими повідомленнями. Адаптер native codegen також перекладає основні помилки типів і runtime.
