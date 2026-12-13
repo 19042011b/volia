@@ -27,6 +27,12 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 - **Файли й каталоги / Files and directories:** `прочитати_файл`, `записати_файл`, `дописати_файл`, `файл_існує`, `створити_папку`, `видалити`, `перейменувати`, `копіювати`, `перемістити`, `список_папки`, `інформація_файлу`, `помилка_файлу`.
 - **Інструменти фронтенда / Frontend utility:** `лексеми`.
 
+## Перевірка файлових помилок / Filesystem error handling
+
+Під час аудиту виявлено, що `створити_папку` та `список_папки` приховували помилки файлової системи. Реалізацію змінено: обидві функції тепер записують опис помилки в `помилка_файлу()`, а успішна операція очищує попередню помилку. До `filesystem_smoke.volia` додано перевірки відхилення звичайного файлу як папки та збереження повідомлення про помилку. Ці нові зміни ще не запускалися локально або в CI.
+
+The audit found that `створити_папку` and `список_папки` silently hid filesystem errors. They now store an error message retrievable through `помилка_файлу()`, while a successful operation clears the previous error. `filesystem_smoke.volia` now checks rejection of a regular file as a directory and verifies error reporting. These changes have not yet been run locally or in CI.
+
 ## 2. Функції, які не можна оголошувати готовими / Functions not to mark as ready
 
 - `підключити` та `виконати_файл` мали спільний шлях завантаження модуля, але його поведінку не було покрито публічними тестами. Обидва імені вилучено з публічного runtime та семантичного реєстру до окремої перевірки контракту імпорту.
