@@ -63,4 +63,4 @@ The terms of use are provided in [LICENSE](LICENSE). The license text is availab
 
 ## Publication status
 
-The `release/0.1-stable-core` branch is a preparation branch, not a completed release. CI run `49087329835` successfully built the project on Ubuntu and Windows and passed all 13 CTest tests on both platforms: six frontend tests and seven generated-C++ runtime tests. These tests cover defined scenarios, not the entire standard library. The audit of the remaining stable components is still in progress. The `main` branch remains unchanged until validation is complete and separately approved.
+The `release/0.1-stable-core` branch is a preparation branch, not a completed release. CI run `49089490872` successfully built the project on Ubuntu and Windows and passed all 14 CTest tests on both platforms: six frontend tests and eight generated-C++ runtime tests. These tests cover defined scenarios, not the entire standard library. The audit of the remaining stable components is still in progress. The `main` branch remains unchanged until validation is complete and separately approved.
