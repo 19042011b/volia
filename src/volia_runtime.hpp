@@ -1021,16 +1021,21 @@ class Interpreter {
             if (name == "розділити") {
               const auto& separator = require_text(1);
               auto parts = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
+              auto append_part = [&](std::string part) {
+                if (parts->size() >= MAX_COLLECTION_ITEMS)
+                  fail("VOLIA_COLLECTION_LIMIT", "Список перевищує ліміт у 100000 елементів");
+                parts->push_back(string(std::move(part)));
+              };
               if (separator.empty()) {
-                for (const auto& character : utf8_chars(input)) parts->push_back(string(character));
+                for (const auto& character : utf8_chars(input)) append_part(character);
               } else {
                 std::size_t start = 0;
                 std::size_t at = 0;
                 while ((at = input.find(separator, start)) != std::string::npos) {
-                  parts->push_back(string(input.substr(start, at - start)));
+                  append_part(input.substr(start, at - start));
                   start = at + separator.size();
                 }
-                parts->push_back(string(input.substr(start)));
+                append_part(input.substr(start));
               }
               return array(parts);
             }
