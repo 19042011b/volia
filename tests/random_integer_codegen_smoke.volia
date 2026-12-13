@@ -1,2 +1,4 @@
-// Random integer declaration check / Перевірка оголошення випадкового цілого.
+// Random integer bounds and code generation / Межі випадкового цілого та генерація коду.
 нехай випадкове = випадкове_ціле(2, 7)
+перевірити(випадкове >= 2, "random_integer_lower_bound")
+перевірити(випадкове <= 7, "random_integer_upper_bound")
