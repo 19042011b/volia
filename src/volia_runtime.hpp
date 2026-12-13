@@ -1086,6 +1086,8 @@ class Interpreter {
                 requested_path + "'");
               std::ostringstream buffer;
               buffer << file.rdbuf();
+              if (file.bad()) fail("VOLIA_FILE_READ_FAILED", "Помилка під час читання файлу '" +
+                requested_path + "'");
               return string(buffer.str());
             }
             const std::ios::openmode mode =
@@ -1097,13 +1099,17 @@ class Interpreter {
               if (!file) fail("VOLIA_FILE_WRITE_FAILED", "Не вдалося записати файл '" +
                 requested_path + "'");
               file << display(arguments[1]);
-              if (!file) fail("VOLIA_FILE_WRITE_FAILED", "Помилка під час запису файлу");
+              file.close();
+              if (!file) fail("VOLIA_FILE_WRITE_FAILED", "Помилка під час запису файлу '" +
+                requested_path + "'");
               return boolean(true);
             }
             if (!file) fail("VOLIA_FILE_APPEND_FAILED", "Не вдалося відкрити файл для дописування '"
               + requested_path + "'");
             file << display(arguments[1]);
-            if (!file) fail("VOLIA_FILE_APPEND_FAILED", "Помилка під час дописування файлу");
+            file.close();
+            if (!file) fail("VOLIA_FILE_APPEND_FAILED", "Помилка під час дописування файлу '" +
+              requested_path + "'");
             return boolean(true);
           }
            if (name == "створити_папку") {
@@ -1122,8 +1128,10 @@ class Interpreter {
              arity(1);
              std::filesystem::path p(std::filesystem::u8path(display(arguments[0])));
              std::error_code ec;
-             const bool ok = std::filesystem::remove_all(p, ec) > 0 || ec.value() == 0;
-             if (!ok) volia_last_fs_error = "Не вдалося видалити: " + display(arguments[0]);
+             std::filesystem::remove_all(p, ec);
+              const bool ok = !ec;
+             if (!ok) volia_last_fs_error = "Не вдалося видалити '" +
+                display(arguments[0]) + "': " + ec.message();
              else volia_last_fs_error.clear();
              return boolean(ok);
            }
