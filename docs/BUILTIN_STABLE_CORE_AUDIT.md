@@ -36,7 +36,7 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 
 ## 3. Виконані поведінкові перевірки / Completed behavioral tests
 
-Публічний CTest-набір містить шість runtime-тестів, які компілюють і запускають згенерований C++:
+Публічний CTest-набір містить сім runtime-тестів, які компілюють і запускають згенерований C++:
 
 - `volia_generated_cpp_runtime` — базовий runtime-сценарій;
 - `volia_stable_builtins_runtime` — базові текстові й числові функції;
@@ -44,10 +44,11 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 - `volia_stable_text_numeric_extended_runtime` — розширені текстові, числові та математичні функції;
 - `volia_stable_collection_mutation_runtime` — зміна списків і словників;
 - `volia_stable_filesystem_runtime` — файлові й каталожні операції, включно з отриманням останньої файлової помилки.
+- `volia_stable_core_helpers_runtime` — зрізи списків, універсальний пошук, перший/останній символ тексту та діапазони з додатним і від'ємним кроком.
 
 Разом із шістьма frontend-тестами це становить 12 тестів CTest. GitHub Actions run `49087329835` успішно виконав усі 12 тестів на Ubuntu та Windows. Це підтверджує лише перевірені сценарії, а не повноту всього API.
 
-The public CTest suite contains six runtime tests that compile and execute generated C++:
+The public CTest suite contains seven runtime tests that compile and execute generated C++:
 
 - `volia_generated_cpp_runtime` — basic runtime scenario;
 - `volia_stable_builtins_runtime` — basic text and numeric functions;
@@ -55,8 +56,14 @@ The public CTest suite contains six runtime tests that compile and execute gener
 - `volia_stable_text_numeric_extended_runtime` — extended text, numeric, and mathematical functions;
 - `volia_stable_collection_mutation_runtime` — list and dictionary mutation;
 - `volia_stable_filesystem_runtime` — file and directory operations, including retrieval of the last filesystem error.
+- `volia_stable_core_helpers_runtime` — list slices, generic containment, first/last text character, and ranges with positive and negative steps.
 
-Together with six frontend tests, the suite contains 12 CTest tests. GitHub Actions run `49087329835` successfully passed all 12 tests on Ubuntu and Windows. This validates the covered scenarios only, not the completeness of the entire API.
+Together with six frontend tests, the suite contains 13 CTest tests. GitHub Actions run `49087329835` successfully passed all 12 tests on Ubuntu and Windows. This validates the covered scenarios only, not the completeness of the entire API.
+
+
+Окремий тест `випадкове_ціле` поки не включено: виклик цієї функції в програмі smoke-тесту спричинив аварійне завершення frontend під час генерації C++ у CI на Ubuntu. Причину ще не встановлено; функцію не слід вважати поведінково перевіреною для публічного native codegen.
+
+A separate `випадкове_ціле` test is not included yet: calling this function in a smoke-test program caused the frontend to terminate with a segmentation fault during C++ generation in Ubuntu CI. The cause has not yet been identified; the function must not be considered behaviorally validated for public native code generation.
 
 ## 4. Обмеження перевірки виключених функцій / Limits of excluded-function validation
 
