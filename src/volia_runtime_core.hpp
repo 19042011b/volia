@@ -36,8 +36,8 @@ struct Limits {
     std::size_t max_loop_iterations = 100000u;
 };
 
-// Per-program state. It contains no global mutable state, so independent
-// Volia programs and concurrent runtime instances do not share counters/errors.
+// Per-program state. It contains no global mutable state, so independent / Стан окремої програми не містить глобального змінюваного стану, тому незалежні
+// Volia programs and concurrent runtime instances do not share counters/errors. / програми Volia та паралельні екземпляри runtime не ділять лічильники й помилки.
 struct Context {
     Limits limits{};
     Error error{};
