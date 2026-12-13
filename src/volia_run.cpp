@@ -18,14 +18,7 @@
 #include <vector>
 #include "volia_unicode.hpp"
 
-#include <windows.h>
-#include <propidl.h>
-#undef CreateWindow
-#undef DrawText
-#include "volia_gui/volia_window_win32.cpp"
-#include "volia_gui/volia_desktop_automation_win32.cpp"
-#include "volia_gui/volia_gui_bindings.hpp"
-#endif
+
 namespace {
 #include "volia_ast_json.hpp"
 #include "volia_lexer.hpp"
@@ -51,7 +44,9 @@ int main(int argc, char** argv) {
   constexpr std::uintmax_t MAX_SOURCE_BYTES = 16u * 1024u * 1024u;
   std::vector<std::string> args;
 #ifdef _WIN32
+  SetConsoleOutputCP(CP_UTF8);
   // Convert Windows command-line arguments to UTF-8 before parsing.
+  {
     int wide_count = 0;
     LPWSTR* wide_args = CommandLineToArgvW(GetCommandLineW(), &wide_count);
     if (wide_args != nullptr) {
@@ -59,10 +54,12 @@ int main(int argc, char** argv) {
         const int utf8_len = WideCharToMultiByte(CP_UTF8, 0, wide_args[i], -1, nullptr, 0,
           nullptr, nullptr);
         if (utf8_len > 1) {
-          std::string arg(static_cast<std::size_t>(utf8_len - 1), '\0');
-          WideCharToMultiByte(CP_UTF8, 0, wide_args[i], -1, arg.data(), utf8_len,
-            nullptr, nullptr);
-          args.push_back(std::move(arg));
+          std::string arg(static_cast<std::size_t>(utf8_len), '\0');
+          if (WideCharToMultiByte(CP_UTF8, 0, wide_args[i], -1, arg.data(), utf8_len,
+              nullptr, nullptr) > 0) {
+            arg.pop_back();
+            args.push_back(std::move(arg));
+          }
         }
       }
       LocalFree(wide_args);
