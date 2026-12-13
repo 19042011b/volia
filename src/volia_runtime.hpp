@@ -23,7 +23,7 @@
 #include <process.h>
 #endif
 
-// Thread-local last FS error string used by runtime built-ins.
+// Thread-local last filesystem error used by runtime built-ins. / Потоково-локальна остання помилка файлових вбудованих функцій.
 static std::string volia_last_fs_error;
 
 #ifdef VOLIA_GUI_ENABLED
@@ -56,7 +56,7 @@ using DictRef = std::shared_ptr<DictStorage>;
 
 #ifdef VOLIA_GUI_ENABLED
 // RAII-обгортка для нативного вікна: звільняє ресурси автоматично,
-// коли останнє посилання на вікно зникає з областей видимості.
+// when the last window reference leaves scope. / коли останнє посилання на вікно зникає з областей видимості.
 struct GuiWindow {
     void* handle;
     explicit GuiWindow(void* h) : handle(h) {}
@@ -97,7 +97,7 @@ struct RuntimeValue {
 #endif
 };
 
-// Class instance storage. Values are shared so assignment preserves reference semantics.
+// Class instance storage. Values are shared so assignment preserves reference semantics. / Сховище екземплярів класів. Значення спільні, тому присвоєння зберігає семантику посилань.
 struct RuntimeObject {
     std::string class_name;
     std::unordered_map<std::string, ValueRef> fields;
@@ -115,11 +115,11 @@ class Interpreter {
   Node* current_node = nullptr;
   std::filesystem::path current_source_path;
   bool indentation_syntax = false;
-  // 1 = currently loading, 2 = successfully loaded.
+  // 1 = currently loading, 2 = successfully loaded. / 1 = завантажується, 2 = успішно завантажено.
   std::unordered_map<std::string, int> module_cache;
   std::vector<std::string> module_load_stack;
-  // Imported AST nodes are referenced by the function table after Parser dies.
-  // Retain each parser's arena for the lifetime of this Interpreter.
+  // Imported AST nodes are referenced by the function table after Parser dies. / Таблиця функцій посилається на імпортовані вузли AST після знищення Parser.
+  // Retain each parser's arena for the lifetime of this Interpreter. / Зберігай арену кожного парсера протягом життя цього Interpreter.
   std::vector<std::shared_ptr<void>> module_ast_owners;
   std::size_t module_count = 0;
   static constexpr std::size_t MAX_MODULES = 256;
@@ -683,7 +683,7 @@ class Interpreter {
           execute_import(&import_node);
           return boolean(true);
         }
-        // Collection and text built-ins share one contract in the new runtime.
+        // Collection and text built-ins share one contract in the new runtime. / Вбудовані функції колекцій і тексту використовують спільний контракт у новому runtime.
         if (functions.find(name) == functions.end()) {
           auto arity = [&](std::size_t expected) {
             if (arguments.size() != expected) fail("VOLIA_ARGUMENT_COUNT", "Функція '" + name +
@@ -705,7 +705,7 @@ class Interpreter {
             return *p;
           };
 #ifdef VOLIA_GUI_ENABLED
-          // Повертає нативний дескриптор вікна або кидає структуровану помилку.
+          // Returns the native window handle or raises a structured error. / Повертає нативний дескриптор вікна або кидає структуровану помилку.
           auto require_window = [&](std::size_t i) -> void* {
             auto p = i < arguments.size() ? std::get_if<WindowRef>(&arguments[i]->data) : nullptr;
             if (!p || !*p || !(*p)->handle)
@@ -775,7 +775,7 @@ class Interpreter {
             arity(3); auto list = require_list(0);
             // Q2 (рішення автора, 2026-10-30): негативні індекси підтримуються
             // за контрактом volia.cpp:282 — -1 означає останній елемент;
-            // поза діапазоном після зсуву повертається запасне значення.
+            // Out-of-range access after index adjustment returns the fallback value. / Поза діапазоном після зсуву повертається запасне значення.
             double raw_index = as_number(arguments[1]);
             if (!std::isfinite(raw_index) || std::floor(raw_index) != raw_index)
               fail("VOLIA_INVALID_INDEX", "Індекс має бути цілим числом");
@@ -850,7 +850,7 @@ class Interpreter {
               return array(result);
             }
             // Q2 (2026-10-30): негативний індекс від кінця (еталон volia.cpp:291);
-            // поза межами після зсуву — контрольована помилка.
+            // An out-of-range index after adjustment produces a controlled error. / Поза межами після зсуву — контрольована помилка.
             double raw_index = as_number(arguments[1]);
             if (!std::isfinite(raw_index) || std::floor(raw_index) != raw_index)
               fail("VOLIA_INVALID_INDEX", "Індекс має бути цілим числом");
@@ -865,9 +865,9 @@ class Interpreter {
           if (name == "число" || name == "число_з") {
             // DECISIONS п.85: `число(...)` — явне перетворення; семантика
             // збігається з еталонним volia.cpp: число -> без змін; логічне ->
-            // помилка типів (неявне перетворення заборонене); текст -> повний
-            // парс з допуском завершальних пробілів і вимогою скінченності;
-            // списки/словники/нічого не перетворюються.
+            // Type mismatch is an error (implicit conversion is forbidden); text uses full parsing. / Помилка типів (неявне перетворення заборонене); текст -> повний
+            // with trailing whitespace allowed and finite values required; / парс з допуском завершальних пробілів і вимогою скінченності;
+            // lists/dictionaries/null are not converted. / Списки/словники/нічого не перетворюються.
             arity(1);
             if (std::holds_alternative<double>(arguments[0]->data)) return arguments[0];
             if (std::holds_alternative<bool>(arguments[0]->data))
@@ -1061,7 +1061,7 @@ class Interpreter {
           }
           // Q3 (рішення автора, 2026-10-30): явне перетворення в логічне;
           // контракт truthy(): число ≠0 (скінченне), непорожній текст/список/
-          // словник/логічне → істина; нічого → хиба.
+          // Dictionaries/booleans map to true; null maps to false. / Словник/логічне → істина; нічого → хиба.
           if (name == "логічне") { arity(1); return boolean(truthy(arguments[0])); }
           if (name == "друк") {
             for (std::size_t i = 0; i < arguments.size(); ++i) {
@@ -1072,7 +1072,7 @@ class Interpreter {
             return make();
           }
           // Файлові функції: контракти за volia.cpp:337–340 (шлях як текст,
-          // прочитати → текст, записати/дописати → істина, файл_існує → логічне).
+          // read -> text, write/append -> true, file_exists -> boolean). / Прочитати → текст, записати/дописати → істина, файл_існує → логічне).
           if (name == "прочитати_файл" || name == "записати_файл" || name == "дописати_файл" ||
             name == "файл_існує") {
             const std::size_t expected =
@@ -1173,8 +1173,8 @@ class Interpreter {
              } catch(...) {}
              return array(values);
            }
-           // Return the most recent filesystem operation error.
-// Повертає помилку останньої файлової операції.
+           // Return the most recent filesystem operation error. / Повертає помилку останньої файлової операції.
+
             if (name == "помилка_файлу") {
               arity(0);
               return string(volia_last_fs_error);
@@ -1270,7 +1270,7 @@ class Interpreter {
              if (!win_ptr) fail("VOLIA_TYPE_ERROR", "Очікується вікно");
              return number(volia::gui::volia_gui_get_window_height((*win_ptr)->handle));
            }
-          // Вікно
+          // Window / Вікно
           if (name == "екран.створити") {
             arity(3);
             double width = as_number(arguments[0]);
@@ -1317,7 +1317,7 @@ class Interpreter {
             volia::gui::volia_gui_present((*win_ptr)->handle);
             return make();
           }
-          // Малювання
+          // Drawing / Малювання
           if (name == "екран.прямокутник") {
             arity(8);
             auto win_ptr = std::get_if<WindowRef>(&arguments[0]->data);
@@ -1373,7 +1373,7 @@ class Interpreter {
             volia::gui::volia_gui_draw_text((*win_ptr)->handle, x, y, text, r, g, b, fontSize);
             return make();
           }
-          // Події
+          // Events / Події
           if (name == "екран.клавіша_натиснута") {
             arity(2);
             auto win_ptr = std::get_if<WindowRef>(&arguments[0]->data);
@@ -1414,7 +1414,7 @@ class Interpreter {
             double buttonCode = as_number(arguments[1]);
             return boolean(volia::gui::volia_gui_is_mouse_button_down((*win_ptr)->handle, buttonCode));
           }
-          // Віджети
+          // Widgets / Віджети
           if (name == "екран.кнопка") {
             arity(6);
             auto win_ptr = std::get_if<WindowRef>(&arguments[0]->data);
@@ -1439,7 +1439,7 @@ class Interpreter {
             return string(volia::gui::volia_gui_get_composition_text((*win_ptr)->handle));
           }
 
-          // Утиліти
+          // Utilities / Утиліти
            if (name == "екран.прочитати_буфер") {
              arity(1);
              auto win_ptr = std::get_if<WindowRef>(&arguments[0]->data);
@@ -1553,7 +1553,7 @@ if (name == "екран.відкрити_файл") {
             return number(volia::gui::volia_gui_get_time((*win_ptr)->handle));
           }
 
-          // Desktop interaction: each state-changing operation requires an OS confirmation.
+          // Desktop interaction: each state-changing operation requires an OS confirmation. / Взаємодія з робочим столом: кожна операція зміни стану потребує підтвердження ОС.
           if (name == "екран.робочий_стіл.активне_вікно") { arity(0); return string(volia::gui::volia_gui_desktop_active_window_title()); }
           if (name == "екран.робочий_стіл.елементи") { arity(0); return string(volia::gui::volia_gui_desktop_native_controls()); }
           if (name == "екран.робочий_стіл.ширина") { arity(0); return number(volia::gui::volia_gui_desktop_screen_width()); }
@@ -1568,7 +1568,7 @@ if (name == "екран.відкрити_файл") {
           if (name == "екран.робочий_стіл.очікувати") { arity(1); return boolean(volia::gui::volia_gui_desktop_wait(as_number(arguments[0]))); }
 #endif
 #ifdef VOLIA_AI_ENABLED
-            // Tensor builtins
+            // Tensor built-ins / Вбудовані функції тензорів
             if (name == "тензор.створити") {
                 arity(2);
                 std::size_t rows = static_cast<std::size_t>(as_number(arguments[0]));
@@ -2022,8 +2022,8 @@ if (name == "екран.відкрити_файл") {
     if (!n) return;
     tick(n);
     if (n->type == "Program") {
-      // Register every class before executing top-level statements so that
-      // construction does not depend on declaration order.
+      // Register every class before executing top-level statements so that / Реєструй усі класи до виконання інструкцій верхнього рівня, щоб
+      // construction does not depend on declaration order. / створення об'єктів не залежало від порядку оголошень.
       for (Node* statement : n->statements) {
         if (statement && statement->type == "Class")
           classes[unquote(field(statement, "name"))] = statement;
