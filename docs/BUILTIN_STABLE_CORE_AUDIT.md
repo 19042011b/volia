@@ -29,11 +29,11 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 
 ## 2. Функції, які не можна оголошувати готовими / Functions not to mark as ready
 
-- `підключити` — присутня в семантичному реєстрі, але окремої реалізації в публічному native runtime не знайдено. Не включати до переліку гарантовано доступних функцій.
-- `виконати_файл` — присутня в семантичному реєстрі, але окремої реалізації в публічному native runtime не знайдено. Не включати до переліку гарантовано доступних функцій.
-- `виконати_команду` — не переносити до публічного стабільного ядра на цьому етапі: це платформно-залежна можливість запуску зовнішніх команд, яка потребує окремого дизайну безпеки, обмежень і тестування. Її наявність у старому реєстрі не є підставою для публікації.
+- `підключити` — відсутня реалізація у публічному native runtime, тому функцію вилучено з публічного семантичного реєстру.
+- `виконати_файл` — відсутня реалізація у публічному native runtime, тому функцію вилучено з публічного семантичного реєстру.
+- `виконати_команду` — вилучено з публічного runtime та семантичного реєстру. Запуск довільних зовнішніх команд потребує окремого дизайну безпеки, обмежень і тестування; до стабільного ядра він не входить.
 
-The semantic registry contains `підключити` and `виконати_файл`, but no corresponding implementation was found in the public native runtime. They must not be advertised as supported. `виконати_команду` remains excluded from the public stable core for now: launching external commands is platform-dependent and requires a separate security, restriction, and testing design. Its presence in a legacy registry is not a reason to publish it.
+`підключити` and `виконати_файл` have no implementation in the public native runtime and have therefore been removed from the public semantic registry. `виконати_команду` has been removed from both the public runtime and registry. Arbitrary external command execution requires a separate security, restriction, and testing design and is not part of the stable core.
 
 ## 3. Наступні перевірки / Next validation work
 
