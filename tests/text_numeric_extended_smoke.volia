@@ -63,7 +63,7 @@
 перевірити(нижній_регістр("ABC XYZ") == "abc xyz", "lowercase_latin")
 перевірити(верхній_регістр("🙂") == "🙂", "uppercase_preserves_emoji")
 перевірити(нижній_регістр("🙂") == "🙂", "lowercase_preserves_emoji")
-перевірити(обрізати("\\t Воля \\n") == "Воля", "trim_ascii_whitespace")
+перевірити(обрізати("\t Воля \n") == "Воля", "trim_ascii_whitespace")
 перевірити(обрізати("Воля") == "Воля", "trim_without_whitespace")
 // Numeric conversion contract / Контракт числового перетворення.
 перевірити(число("  42  ") == 42, "number_conversion_surrounding_whitespace")
