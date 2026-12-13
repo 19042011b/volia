@@ -37,6 +37,8 @@ endfunction()
 add_volia_runtime_smoke(volia_runtime_smoke smoke.volia volia_generated_cpp_runtime)
 add_volia_runtime_smoke(volia_builtins_smoke builtins_smoke.volia volia_stable_builtins_runtime)
 add_volia_runtime_smoke(volia_collections_smoke collections_smoke.volia volia_stable_collections_runtime)
+add_volia_runtime_smoke(volia_text_numeric_extended_smoke text_numeric_extended_smoke.volia volia_stable_text_numeric_extended_runtime)
+add_volia_runtime_smoke(volia_collection_mutation_smoke collection_mutation_smoke.volia volia_stable_collection_mutation_runtime)
 
 set(VOLIA_SMOKE_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.volia)
 add_test(NAME volia_frontend_tokens COMMAND volia_frontend --tokens ${VOLIA_SMOKE_SOURCE})
