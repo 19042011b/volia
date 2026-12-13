@@ -927,6 +927,8 @@ class Interpreter {
             if (!std::isfinite(lower_value) || !std::isfinite(upper_value) ||
                 std::floor(lower_value) != lower_value || std::floor(upper_value) != upper_value ||
                 lower_value < static_cast<double>(std::numeric_limits<int>::min()) ||
+                lower_value > static_cast<double>(std::numeric_limits<int>::max()) ||
+                upper_value < static_cast<double>(std::numeric_limits<int>::min()) ||
                 upper_value > static_cast<double>(std::numeric_limits<int>::max()))
               fail("VOLIA_VALUE_ERROR",
                 "Межі випадкового цілого мають бути цілими числами в межах int");
