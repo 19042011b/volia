@@ -109,6 +109,12 @@ The names `підключити`, `виконати_файл`, and `викона
 
 This document records a static comparison of the registry and runtime. It does not claim full compatibility for every alias, platform-specific file scenario, or edge case. A runtime implementation does not replace behavioral testing.
 
+## 8. Узгодженість остачі / Modulo parity
+
+Під час статичного зіставлення знайдено розбіжність: інтерпретатор обчислював оператор остачі через `std::fmod`, дозволяючи дробові операнди, а native runtime додатково вимагав цілі скінченні значення. Native runtime узгоджено з інтерпретатором: обидва приймають числові операнди та відхиляють нульовий дільник. До розширеного числового тесту додано дробовий і від'ємний випадки. Зміни ще не компілювалися й не виконувалися.
+
+A static comparison found a mismatch: the interpreter used `std::fmod` and allowed fractional operands, while the native runtime additionally required finite integer values. The native runtime now matches the interpreter: both accept numeric operands and reject a zero divisor. Fractional and negative cases were added to the extended numeric test. These changes have not been compiled or executed.
+
 ## 7. Математичні функції / Mathematical functions
 
 Статичне зіставлення виявило розбіжність: інтерпретатор відхиляв нульовий і від'ємний аргументи `лог`/`log`, тоді як прямий native-runtime dispatch викликав `std::log` без перевірки. Native runtime виправлено: обидва варіанти імені тепер вимагають додатного аргументу. Додано окремий негативний тест для від'ємного аргументу та зареєстровано його в CTest. Разом із наявним тестом нульового аргументу це охоплює обидві недопустимі області. Тестування не виконувалося.
