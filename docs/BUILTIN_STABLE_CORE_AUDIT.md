@@ -36,7 +36,7 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 
 ## 3. Виконані поведінкові перевірки / Completed behavioral tests
 
-Публічний CTest-набір налаштовано на одинадцять runtime-тестів, які компілюють і запускають згенерований C++:
+Публічний CTest-набір налаштовано на дванадцять runtime-тестів, які компілюють і запускають згенерований C++:
 
 - `volia_generated_cpp_runtime` — базовий runtime-сценарій;
 - `volia_stable_builtins_runtime` — базові текстові й числові функції;
@@ -48,9 +48,10 @@ The following groups were found in public `src/volia_codegen_runtime.hpp`. This 
 - `volia_random_integer_codegen_runtime` — генерація C++ і перевірка включних меж `випадкове_ціле`;
 - `volia_rejects_invalid_number_conversion` — runtime-відхилення некоректного тексту у `число`;
 - `volia_rejects_negative_square_root` — runtime-відхилення від'ємного аргументу `корінь`;
-- `volia_rejects_reversed_random_bounds` — runtime-відхилення зворотних меж `випадкове_ціле`.
+- `volia_rejects_reversed_random_bounds` — runtime-відхилення зворотних меж `випадкове_ціле`;
+- `volia_rejects_nonpositive_logarithm` — runtime-відхилення нульового аргументу логарифма.
 
-Разом із шістьма frontend-тестами конфігурація містить 17 тестів CTest. Попередній CI run `49089967964` підтвердив 14 тестів (шість frontend і вісім runtime) на Ubuntu та Windows. Три нові негативні runtime-тести додано після цього запуску; їх виконання ще не підтверджено. GitHub Actions не запускаються через вичерпаний ліміт перевірок. Це підтверджує лише раніше перевірені сценарії, а не повноту всього API.
+Разом із шістьма frontend-тестами конфігурація містить 18 тестів CTest. Попередній CI run `49089967964` підтвердив 14 тестів (шість frontend і вісім runtime) на Ubuntu та Windows. Чотири нові негативні runtime-тести додано після цього запуску; їх виконання ще не підтверджено. GitHub Actions не запускаються через вичерпаний ліміт перевірок. Це підтверджує лише раніше перевірені сценарії, а не повноту всього API.
 
 The public CTest suite contains eight runtime tests that compile and execute generated C++:
 
@@ -63,7 +64,7 @@ The public CTest suite contains eight runtime tests that compile and execute gen
 - `volia_stable_core_helpers_runtime` — list slices, generic containment, first/last text character, ranges with positive and negative steps, Unicode length/indexing/splitting, and empty-collection behavior.
 - `volia_random_integer_codegen_runtime` — C++ generation and inclusive-bound checks for `випадкове_ціле`.
 
-Together with six frontend tests, the current CTest configuration contains 17 tests. The previous CI run `49089967964` confirmed 14 tests (six frontend and eight runtime) on Ubuntu and Windows. Three new negative runtime tests were added after that run; their execution has not yet been confirmed. GitHub Actions will not be triggered because the available checks quota has been exhausted. This only validates previously covered scenarios, not the completeness of the entire API.
+Together with six frontend tests, the current CTest configuration contains 18 tests. The previous CI run `49089967964` confirmed 14 tests (six frontend and eight runtime) on Ubuntu and Windows. Four new negative runtime tests were added after that run; their execution has not yet been confirmed. GitHub Actions will not be triggered because the available checks quota has been exhausted. This only validates previously covered scenarios, not the completeness of the entire API.
 
 
 Проблему генерації для `нехай випадкове = випадкове_ціле(2, 7)` локалізовано й виправлено. Числовий оптимізатор помилково вважав будь-який числовий результат виклику придатним для native numeric lowering, хоча генератор виразів підтримує там лише літерали, ідентифікатори та арифметичні вирази. Тепер оптимізатор перевіряє форму ініціалізатора й залишає виклики у ValueRef runtime. Регресійний тест перевіряє генерацію C++ та включні межі результату. CI `49089366331` підтвердив виправлення; розширений тестовий набір `49089490872` пройшов повністю на Ubuntu та Windows.
