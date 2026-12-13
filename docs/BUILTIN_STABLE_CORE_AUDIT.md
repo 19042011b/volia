@@ -130,3 +130,10 @@ Power, exponential, sine, cosine, and tangent currently use the corresponding st
 Статичне зіставлення виявило розбіжність: інтерпретатор передавав будь-яке значення до Unicode-перетворення регістру через його текстове подання, а native runtime вимагав саме текст. Native runtime тепер спочатку використовує спільне текстове подання значення, після чого виконує Unicode-перетворення. До розширеного тесту додано числове та логічне значення. Зміни ще не компілювалися й не виконувалися.
 
 A static comparison found a mismatch: the interpreter passed any value's text representation to Unicode case conversion, while the native runtime required a text value. The native runtime now obtains the shared text representation first and then performs Unicode case conversion. Numeric and boolean regression cases were added to the extended test. These changes have not been compiled or executed.
+
+
+## 10. Точність текстового подання чисел / Numeric text-display precision
+
+Статичне зіставлення виявило розбіжність у перетворенні числових значень на текст: інтерпретатор використовував 15 значущих цифр, а native runtime — стандартну точність потоку (зазвичай 6). Це впливало, зокрема, на `текст`, `верхній_регістр` і `нижній_регістр`, коли їхній аргумент був числом. Native runtime тепер використовує 15 значущих цифр, як інтерпретатор. Додано регресійний тест із числом підвищеної точності. Зміни ще не компілювалися й не виконувалися.
+
+A static comparison found a mismatch when converting numeric values to text: the interpreter used 15 significant digits, while the native runtime used the stream's default precision (typically 6). This affected `текст`, `верхній_регістр`, and `нижній_регістр` when given a number. The native runtime now uses 15 significant digits, matching the interpreter. A high-precision numeric regression case was added. These changes have not yet been compiled or executed.
