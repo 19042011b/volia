@@ -50,3 +50,12 @@
 перевірити(склеїти_текст("·", ["Їжак", "🙂"]) == "Їжак·🙂", "text_join_unicode")
 перевірити(повторити_текст("🙂", 0) == "", "text_repeat_zero")
 перевірити(повторити_текст("", 3) == "", "text_repeat_empty")
+// Unicode case mapping and whitespace contract / Unicode-регістр і контракт пробілів.
+перевірити(верхній_регістр("їжак єнот ґанок") == "ЇЖАК ЄНОТ ҐАНОК", "uppercase_ukrainian_letters")
+перевірити(нижній_регістр("ЇЖАК ЄНОТ ҐАНОК") == "їжак єнот ґанок", "lowercase_ukrainian_letters")
+перевірити(верхній_регістр("abc xyz") == "ABC XYZ", "uppercase_latin")
+перевірити(нижній_регістр("ABC XYZ") == "abc xyz", "lowercase_latin")
+перевірити(верхній_регістр("🙂") == "🙂", "uppercase_preserves_emoji")
+перевірити(нижній_регістр("🙂") == "🙂", "lowercase_preserves_emoji")
+перевірити(обрізати("\\t Воля \\n") == "Воля", "trim_ascii_whitespace")
+перевірити(обрізати("Воля") == "Воля", "trim_without_whitespace")
