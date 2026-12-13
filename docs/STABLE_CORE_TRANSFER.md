@@ -164,3 +164,30 @@ The files were fetched again from the public branch after committing and their S
 - The license requires Volia and developer attribution in distributed projects, permits commercial and closed-source applications, does not require advertising or revenue payments, and requires written permission to distribute modified versions of the Volia language itself. / Ліцензія вимагає зазначати Volia та розробників у поширюваних проєктах, дозволяє комерційні й закриті застосунки, не вимагає реклами чи відрахувань і передбачає письмовий дозвіл на поширення змінених версій самої мови Volia.
 - Public documentation is maintained in Ukrainian and English. Russian-language public documentation is not part of this branch. / Публічна документація ведеться українською та англійською. Російськомовна публічна документація до цієї гілки не входить.
 
+
+
+## Актуальний стан перевірки / Current validation status — 2026-12-13
+
+### Runtime та CI
+
+- До публічної гілки перенесено `src/volia_runtime.hpp` і `src/volia_codegen_runtime.hpp`; вони використовуються під час компіляції згенерованих C++ smoke-тестів.
+- Набір CTest містить 12 тестів: шість frontend-тестів і шість runtime-тестів.
+- GitHub Actions run `49087329835` завершився успішно на Ubuntu та Windows; обидві платформи пройшли всі 12 тестів.
+- Runtime-перевірки охоплюють базові функції, списки й словники, розширені текстові/числові функції, зміну колекцій та файлові операції. Це не є повною перевіркою всього стандартного API.
+
+### Виключені функції
+
+- `підключити`, `виконати_файл` і `виконати_команду` не входять до публічного реєстру стабільних вбудованих функцій.
+- Негативні тести через `--check` були прибрані, оскільки цей режим не перевіряє доступність довільних імен функцій під час runtime. Не слід трактувати результат `--check` як доказ того, що кожен невідомий виклик буде відхилено.
+- Python → Volia converter та його залежності залишаються приватними. Гілка `main` не змінювалася.
+
+### Мовний аудит
+
+Повторну перевірку окремих рядків коментарів виконано у п'яти основних файлах: `volia_runtime.hpp`, `volia_runtime_core.hpp`, `volia_codegen_runtime.hpp`, `volia_frontend.cpp` і `volia_semantics.hpp`. У перевірених standalone-коментарях не залишилося рядків лише однією мовою. Це не є повним аудитом усіх inline-коментарів і всіх файлів репозиторію.
+
+### Remaining work
+
+- Розширити поведінкове покриття граничних випадків та решти стабільних вбудованих функцій.
+- Завершити повний аудит публічної документації, коментарів і діагностичних повідомлень.
+- Перевірити повний склад релізу й залежності перед окремим погодженням перенесення до `main`.
+
