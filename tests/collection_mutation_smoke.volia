@@ -23,3 +23,7 @@
 перевірити(межі == [0, 1, 2, 3, 4], "insert_clamps_large_positive_index")
 перевірити(видалити_за_індексом(межі, -1) == 4, "remove_last_with_negative_index")
 перевірити(межі == [0, 1, 2, 3], "remove_negative_index_mutates_list")
+нехай словник_для_видалення = {"a": 1, "b": 2}
+перевірити(видалити_ключ(словник_для_видалення, "a") == порожньо, "dictionary_remove_returns_null")
+перевірити(не містить_ключ(словник_для_видалення, "a"), "dictionary_remove_erases_key")
+перевірити(значення_або(словник_для_видалення, "b", 0) == 2, "dictionary_remove_preserves_other_entries")
