@@ -75,3 +75,8 @@
 перевірити(число("0") == 0, "number_conversion_zero")
 перевірити(число(12.5) == 12.5, "number_conversion_number_identity")
 перевірити(число_з("  7.25  ") == 7.25, "number_conversion_alias_whitespace")
+
+// Composite value-to-text formatting / Форматування складених значень у текст.
+перевірити(текст([1, "Воля", логічне(1)]) == "[1, Воля, true]", "text_format_list_values")
+перевірити(текст({"b": 2, "a": "Їжак"}) == "{a: Їжак, b: 2}", "text_format_dictionary_stable_order")
+перевірити(текст([{"b": 2, "a": 1}, [3, 4]]) == "[{a: 1, b: 2}, [3, 4]]", "text_format_nested_collections")
