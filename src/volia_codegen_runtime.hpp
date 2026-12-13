@@ -1275,7 +1275,8 @@ public:
         if (!value || std::holds_alternative<std::monostate>(value->data)) {
             out << "null";
         } else if (const auto* p = std::get_if<double>(&value->data)) {
-            out << *p;
+            // Match interpreter display precision (15 significant digits). / Узгодити точність відображення з інтерпретатором (15 значущих цифр).
+            out << std::setprecision(15) << *p;
         } else if (const auto* p = std::get_if<bool>(&value->data)) {
             out << (*p ? "true" : "false");
         } else if (const auto* p = std::get_if<std::string>(&value->data)) {
