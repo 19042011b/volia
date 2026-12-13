@@ -59,3 +59,10 @@
 перевірити(нижній_регістр("🙂") == "🙂", "lowercase_preserves_emoji")
 перевірити(обрізати("\\t Воля \\n") == "Воля", "trim_ascii_whitespace")
 перевірити(обрізати("Воля") == "Воля", "trim_without_whitespace")
+// Numeric conversion contract / Контракт числового перетворення.
+перевірити(число("  42  ") == 42, "number_conversion_surrounding_whitespace")
+перевірити(число("-12.5") == -12.5, "number_conversion_negative_decimal")
+перевірити(число("1e3") == 1000, "number_conversion_scientific_notation")
+перевірити(число("0") == 0, "number_conversion_zero")
+перевірити(число(12.5) == 12.5, "number_conversion_number_identity")
+перевірити(число_з("  7.25  ") == 7.25, "number_conversion_alias_whitespace")
