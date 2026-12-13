@@ -1080,6 +1080,82 @@ public:
             if (name == "файл_існує") {
                 std::error_code ec;
                 const bool exists = std::filesystem::exists(path, ec);
+                last_fs_error_ = ec ? ec.message() : std::string();
+                return boolean(exists && !ec);
+            }
+            if (name == "прочитати_файл") {
+                std::ifstream file(path, std::ios::binary);
+                if (!file) {
+                    last_fs_error_ = "Не вдалося прочитати файл: " + *path_text;
+                    type_error("Не вдалося прочитати файл");
+                }
+                std::ostringstream buffer;
+                buffer << file.rdbuf();
+                if (file.bad()) {
+                    last_fs_error_ = "Помилка читання файлу: " + *path_text;
+                    type_error("Помилка читання файлу");
+                }
+                last_fs_error_.clear();
+                return text(buffer.str());
+            }
+            const ValueRef contents = to_text(args[1]);
+            const auto* content_text = std::get_if<std::string>(&contents->data);
+            const auto mode = name == "записати_файл"
+                ? (std::ios::out | std::ios::binary | std::ios::trunc)
+                : (std::ios::out | std::ios::binary | std::ios::app);
+            std::ofstream file(path, mode);
+            if (!file) {
+                last_fs_error_ = "Не вдалося відкрити файл для запису: " + *path_text;
+                return boolean(false);
+            }
+            file.write(content_text->data(), static_cast<std::streamsize>(content_text->size()));
+            file.close();
+            const bool ok = static_cast<bool>(file);
+            last_fs_error_ = ok ? std::string() : "Помилка запису файлу: " + *path_text;
+            return boolean(ok);
+        }
+        if (name == "створити_папку" || name == "видалити" ||
+            name == "список_папки" || name == "інформація_файлу") {
+            require(1);
+            const auto* path_text = args[0] ? std::get_if<std::string>(&args[0]->data) : nullptr;
+            if (!path_text) type_error("Шлях має бути текстом");
+            const std::filesystem::path path = std::filesystem::u8path(*path_text);
+            std::error_code ec;
+            if (name == "створити_папку") {
+                std::filesystem::create_directories(path, ec);
+                bool ok = !ec;
+                if (ok) {
+                    const bool is_directory = std::filesystem::is_directory(path, ec);
+                    ok = is_directory && !ec;
+                }
+                last_fs_error_ = ec ? ec.message() :
+                    (ok ? std::string() : "Шлях не є папкою: " + *path_text);
+                return boolean(ok);
+            }
+            if (name == "видалити") {
+                std::filesystem::remove_all(path, ec);
+                const bool ok = !ec;
+                last_fs_error_ = ec ? ec.message() : std::string();
+                return boolean(ok);
+            }
+            if (name == "список_папки") {
+                std::vector<ValueRef> entries;
+                const bool is_directory = std::filesystem::is_directory(path, ec);
+                if (ec) {
+                    last_fs_error_ = "Не вдалося перевірити папку '" + *path_text +
+                        "': " + ec.message();
+                } else if (!is_directory) {
+                    last_fs_error_ = "Шлях не є папкою: " + *path_text;
+                } else {
+                    for (std::filesystem::directory_iterator it(path, ec), end;
+                         !ec && it != end; it.increment(ec))
+                        entries.push_back(text(it->path().filename().u8string()));
+                    last_fs_error_ = ec ? "Помилка читання папки '" + *path_text +
+                        "': " + ec.message() : std::string();
+                }
+                return make_list(entries);
+            }
+            const bool exists = std::filesystem::exists(path, ec);
             bool is_directory = false;
             std::uintmax_t size = 0;
             double stamp = 0;
