@@ -14,6 +14,7 @@
 #include <limits>
 #include <random>
 #include "volia_runtime_core.hpp"
+#include "volia_u32.hpp"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -69,22 +70,23 @@ using WindowRef = std::shared_ptr<GuiWindow>;
 
 struct RuntimeValue {
 #if defined(VOLIA_GUI_ENABLED) && defined(VOLIA_AI_ENABLED)
-    std::variant<std::monostate, double, bool, std::string,
+    std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
                  ArrayRef, DictRef, ObjectRef, WindowRef, TensorRef, GpuBufferRef> data;
 #elif defined(VOLIA_GUI_ENABLED)
-    std::variant<std::monostate, double, bool, std::string,
+    std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
                  ArrayRef, DictRef, ObjectRef, WindowRef> data;
 #elif defined(VOLIA_AI_ENABLED)
-    std::variant<std::monostate, double, bool, std::string,
+    std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
                  ArrayRef, DictRef, ObjectRef, TensorRef, GpuBufferRef> data;
 #else
-    std::variant<std::monostate, double, bool, std::string,
+    std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
                  ArrayRef, DictRef, ObjectRef> data;
 #endif
     RuntimeValue() : data(std::monostate{}) {}
     explicit RuntimeValue(double v) : data(v) {}
     explicit RuntimeValue(bool v) : data(v) {}
     explicit RuntimeValue(std::string v) : data(std::move(v)) {}
+    explicit RuntimeValue(volia::runtime::U32 v) : data(v) {}
     explicit RuntimeValue(ArrayRef v) : data(std::move(v)) {}
     explicit RuntimeValue(DictRef v) : data(std::move(v)) {}
     explicit RuntimeValue(ObjectRef v) : data(std::move(v)) {}
@@ -140,6 +142,7 @@ class Interpreter {
   }
   ValueRef make() { return make_runtime_shared<RuntimeValue>(); }
   ValueRef number(double x) { return make_runtime_shared<RuntimeValue>(x); }
+  ValueRef u32(volia::runtime::U32 x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef boolean(bool x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef string(std::string x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
   ValueRef array(ArrayRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
@@ -287,6 +290,7 @@ class Interpreter {
   static std::string value_type(const ValueRef& v) {
     if (std::holds_alternative<std::monostate>(v->data)) return "нічого";
     if (std::holds_alternative<double>(v->data)) return "число";
+    if (std::holds_alternative<volia::runtime::U32>(v->data)) return "u32";
     if (std::holds_alternative<bool>(v->data)) return "логічне значення";
     if (std::holds_alternative<std::string>(v->data)) return "текст";
     if (std::holds_alternative<ArrayRef>(v->data)) return "список";
@@ -302,6 +306,7 @@ class Interpreter {
   }
   static std::string normalize_type(std::string name) {
     if (name == "число" || name == "числовий" || name == "number") return "number";
+     if (name == "u32" || name == "uint32") return "u32";
     if (name == "текст" || name == "рядок" || name == "string" || name == "text") return "text";
     if (name == "логічне" || name == "логічний" || name == "булевий" || name == "bool") return
       "bool";
@@ -318,6 +323,7 @@ class Interpreter {
       return (*instance)->class_name == class_name;
     }
     if (declared == "number") return std::holds_alternative<double>(v->data);
+    if (declared == "u32") return std::holds_alternative<volia::runtime::U32>(v->data);
     if (declared == "text") return std::holds_alternative<std::string>(v->data);
     if (declared == "bool") return std::holds_alternative<bool>(v->data);
     if (declared == "list") return std::holds_alternative<ArrayRef>(v->data);
@@ -341,6 +347,7 @@ class Interpreter {
   static std::string display(const ValueRef& v) {
     if (std::holds_alternative<std::monostate>(v->data)) return "null";
     if (auto p = std::get_if<bool>(&v->data)) return *p ? "true" : "false";
+    if (auto p = std::get_if<volia::runtime::U32>(&v->data)) return std::to_string(p->value);
     if (auto p = std::get_if<std::string>(&v->data)) return *p;
     if (auto p = std::get_if<ArrayRef>(&v->data)) { std::string out = "["; for (size_t
       i=0;i<(*p)->size();++i) { if(i) out += ", "; out += display((*p)->at(i)); } return out + "]";
@@ -360,6 +367,7 @@ class Interpreter {
   static int comparable_type(const ValueRef& v) {
     if (std::holds_alternative<std::monostate>(v->data)) return 0;
     if (std::holds_alternative<double>(v->data)) return 1;
+     if (std::holds_alternative<volia::runtime::U32>(v->data)) return 6;
     if (std::holds_alternative<bool>(v->data)) return 2;
     if (std::holds_alternative<std::string>(v->data)) return 3;
     if (std::holds_alternative<ArrayRef>(v->data)) return 4;
@@ -373,6 +381,7 @@ class Interpreter {
     if (a->data.index() != b->data.index()) return false;
     if (std::holds_alternative<std::monostate>(a->data)) return true;
     if (auto x = std::get_if<double>(&a->data)) return *x == std::get<double>(b->data);
+    if (auto x = std::get_if<volia::runtime::U32>(&a->data)) return x->value == std::get<volia::runtime::U32>(b->data).value;
     if (auto x = std::get_if<bool>(&a->data)) return *x == std::get<bool>(b->data);
     if (auto x = std::get_if<std::string>(&a->data)) return *x == std::get<std::string>(b->data);
     if (auto x = std::get_if<ArrayRef>(&a->data)) {
