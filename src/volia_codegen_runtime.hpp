@@ -1162,12 +1162,14 @@ public:
             const std::size_t count = read_index(args[2]);
             if (count > volia::runtime::ByteBuffer::maximum_size)
                 type_error("Завеликий текстовий діапазон");
+            if (count > context_.limits.max_single_allocation)
+                type_error("Текстовий діапазон перевищує ліміт одного виділення пам'яті");
             std::string output(count, '\\0');
             if (!(*buffer)->copy_range_to(reinterpret_cast<std::uint8_t*>(output.data()), offset, count))
                 type_error(context_.error.message);
             if (!volia::runtime::is_strict_utf8(output))
                 type_error("Діапазон буфера не є коректним UTF-8");
-            return string(output);
+            return string(std::move(output));
         }
         if (name == "байтовий_буфер") {
             require(0);
