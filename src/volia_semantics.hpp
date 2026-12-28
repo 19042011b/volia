@@ -278,6 +278,7 @@ private:
       return "float";
     if (name == "число" || name == "числовий" || name == "number" || name == "numeric")
       return "number";
+    if (name == "u32" || name == "uint32") return "u32";
     if (name == "текст" || name == "рядок" || name == "string" || name == "text")
       return "text";
     if (name == "логічне" || name == "логічний" || name == "булевий" || name == "bool")
@@ -301,7 +302,7 @@ private:
 
   bool known_type(const std::string& type) const {
     return type == "unknown" || type == "integer" || type == "float" ||
-           type == "number" || type == "text" || type == "bool" ||
+           type == "number" || type == "u32" || type == "text" || type == "bool" ||
            type == "list" || type == "dict" || type == "nothing" ||
            class_names_.find(type) != class_names_.end();
   }
@@ -660,7 +661,7 @@ private:
           fail(node, "VOLIA_INCOMPARABLE_TYPES",
                "Порівнюються несумісні типи «" + left + "» і «" + right + "»");
         if ((op == "<" || op == "<=" || op == ">" || op == ">=") &&
-            !both_numeric && left != "text" && left != "unknown")
+            !both_numeric && left != "text" && left != "u32" && left != "unknown")
           fail(node, "VOLIA_INVALID_ORDER_COMPARISON",
                "Оператори порядкового порівняння підтримують лише числа й текст");
         return remember(node, "bool");
