@@ -299,6 +299,7 @@ class Interpreter {
     if (std::holds_alternative<ArrayRef>(v->data)) return "список";
     if (std::holds_alternative<DictRef>(v->data)) return "словник";
     if (std::holds_alternative<ObjectRef>(v->data)) return "об'єкт";
+    if (std::holds_alternative<ByteBufferRef>(v->data)) return "байтовий буфер";
 #ifdef VOLIA_GUI_ENABLED
     if (std::holds_alternative<WindowRef>(v->data)) return "вікно";
 #endif
@@ -315,6 +316,7 @@ class Interpreter {
       "bool";
     if (name == "список" || name == "list") return "list";
     if (name == "словник" || name == "dict") return "dict";
+    if (name == "байтовий_буфер" || name == "byte_buffer") return "byte_buffer";
     if (name == "нічого" || name == "порожній" || name == "void") return "void";
     return "invalid:" + name;
   }
@@ -331,6 +333,7 @@ class Interpreter {
     if (declared == "bool") return std::holds_alternative<bool>(v->data);
     if (declared == "list") return std::holds_alternative<ArrayRef>(v->data);
     if (declared == "dict") return std::holds_alternative<DictRef>(v->data);
+    if (declared == "byte_buffer") return std::holds_alternative<ByteBufferRef>(v->data);
     if (declared == "void") return std::holds_alternative<std::monostate>(v->data);
     return false;
   }
