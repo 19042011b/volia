@@ -1144,6 +1144,37 @@ public:
                 ? value->rotate_right(count->value)
                 : value->rotate_left(count->value));
         }
+        if (name == "utf8_байти") {
+            require(1);
+            const auto* source = args[0] ? std::get_if<std::string>(&args[0]->data) : nullptr;
+            if (!source) type_error("utf8_байти() очікує текст");
+            if (!volia::runtime::is_strict_utf8(*source))
+                type_error("Текст містить некоректну послідовність UTF-8");
+            if (!context_.check_collection_size(source->size()))
+                type_error("UTF-8 послідовність перевищує ліміт списку");
+            auto result = allocate<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(context_));
+            for (const unsigned char byte : *source)
+                result->push_back(u32(volia::runtime::U32{byte}));
+            return allocate<RuntimeValue>(std::move(result));
+        }
+        if (name == "текст_з_utf8_байтів") {
+            require(1);
+            const auto* source = args[0] ? std::get_if<ArrayRef>(&args[0]->data) : nullptr;
+            if (!source || !*source) type_error("Очікується список байтів");
+            if (!context_.check_collection_size((*source)->size()))
+                type_error("UTF-8 послідовність перевищує ліміт тексту");
+            std::string decoded;
+            decoded.reserve((*source)->size());
+            for (const auto& item : **source) {
+                const auto* byte = std::get_if<volia::runtime::U32>(&item->data);
+                if (!byte || byte->value > 255u)
+                    type_error("Кожен елемент має бути u32 у діапазоні 0..255");
+                decoded.push_back(static_cast<char>(byte->value));
+            }
+            if (!volia::runtime::is_strict_utf8(decoded))
+                type_error("Байтовий список не є коректним UTF-8");
+            return text(std::move(decoded));
+        }
         if (name == "байти_з_u32") {
             require(1);
             const auto* source = args[0] ? std::get_if<volia::runtime::U32>(&args[0]->data) : nullptr;
