@@ -523,7 +523,9 @@ class Interpreter {
       current_node = n;
       const auto* left_u32 = std::get_if<volia::runtime::U32>(&l->data);
       const auto* right_u32 = std::get_if<volia::runtime::U32>(&r->data);
-      if (left_u32 || right_u32) {
+      const bool u32_comparison = op == "==" || op == "!=" || op == "<" ||
+        op == "<=" || op == ">" || op == ">=";
+      if ((left_u32 || right_u32) && !u32_comparison) {
         if (!left_u32 || !right_u32)
           fail("VOLIA_U32_OPERATOR_TYPE_MISMATCH", "Операції u32 потребують два операнди типу u32");
         if (op == "+") return u32(left_u32->wrapping_add(*right_u32));
