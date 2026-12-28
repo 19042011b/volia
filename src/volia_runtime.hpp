@@ -1086,6 +1086,8 @@ class Interpreter {
             // lists/dictionaries/null are not converted. / Списки/словники/нічого не перетворюються.
             arity(1);
             if (std::holds_alternative<double>(arguments[0]->data)) return arguments[0];
+            if (const auto* value = std::get_if<volia::runtime::U32>(&arguments[0]->data))
+              return number(static_cast<double>(value->value));
             if (std::holds_alternative<bool>(arguments[0]->data))
               fail("VOLIA_TYPE_ERROR",
                 "Для цієї операції потрібне число, отримано " + value_type(arguments[0]));
