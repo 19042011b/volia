@@ -1158,6 +1158,36 @@ public:
             }
             return u32(volia::runtime::U32::from_big_endian(bytes));
         }
+        if (name == "байт_додати") {
+            require(2);
+            const auto* list = args[0] ? std::get_if<ArrayRef>(&args[0]->data) : nullptr;
+            const auto* byte = args[1] ? std::get_if<volia::runtime::U32>(&args[1]->data) : nullptr;
+            if (!list || !*list) type_error("Перший аргумент має бути списком");
+            if (!byte || byte->value > 255u) type_error("Байт має бути u32 у діапазоні 0..255");
+            if (!context_.check_collection_size((*list)->size() + 1))
+                type_error("Перевищено максимальну кількість елементів колекції");
+            (*list)->push_back(u32(*byte));
+            return args[0];
+        }
+        if (name == "байт_зчитати" || name == "байт_записати") {
+            require(name == "байт_зчитати" ? 2 : 3);
+            const auto* list = args[0] ? std::get_if<ArrayRef>(&args[0]->data) : nullptr;
+            if (!list || !*list) type_error("Перший аргумент має бути списком");
+            const double raw = number_value(args[1]);
+            if (!std::isfinite(raw) || std::floor(raw) != raw || raw < 0.0 ||
+                raw >= static_cast<double>((*list)->size()))
+                type_error("Індекс байта поза межами");
+            const auto index = static_cast<std::size_t>(raw);
+            if (name == "байт_зчитати") {
+                const auto* byte = std::get_if<volia::runtime::U32>(&(**list)[index]->data);
+                if (!byte || byte->value > 255u) type_error("Елемент не є байтом 0..255");
+                return u32(*byte);
+            }
+            const auto* byte = args[2] ? std::get_if<volia::runtime::U32>(&args[2]->data) : nullptr;
+            if (!byte || byte->value > 255u) type_error("Байт має бути u32 у діапазоні 0..255");
+            (**list)[index] = u32(*byte);
+            return args[0];
+        }
         if (name == "число" || name == "число_з") { require(1); return to_number(args[0]); }
         if (name == "обрізати") { require(1); return trim(args[0]); }
         if (name == "відсортувати") { require(1); return sorted(args[0]); }
