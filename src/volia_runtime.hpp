@@ -910,6 +910,29 @@ class Interpreter {
                fail("VOLIA_U32_RANGE_ERROR", "Значення u32 має бути цілим числом від 0 до 4294967295");
              return u32(*converted);
            }
+          if (name == "байти_з_u32") {
+            arity(1);
+            const auto* source = std::get_if<volia::runtime::U32>(&arguments[0]->data);
+            if (!source) fail("VOLIA_BYTE_SEQUENCE_TYPE", "байти_з_u32() очікує u32");
+            const auto bytes = source->to_big_endian();
+            auto result = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
+            for (const auto byte : bytes) result->push_back(u32(volia::runtime::U32{byte}));
+            return array(result);
+          }
+          if (name == "u32_з_байтів") {
+            arity(1);
+            const auto* source = std::get_if<ArrayRef>(&arguments[0]->data);
+            if (!source || !*source || (*source)->size() != 4)
+              fail("VOLIA_BYTE_SEQUENCE_LENGTH", "u32_з_байтів() очікує список рівно з 4 байтів");
+            std::array<std::uint8_t, 4> bytes{};
+            for (std::size_t i = 0; i < 4; ++i) {
+              const auto* item = std::get_if<volia::runtime::U32>(&(**source)[i]->data);
+              if (!item || item->value > 255u)
+                fail("VOLIA_BYTE_SEQUENCE_VALUE", "Кожен елемент має бути u32 у діапазоні 0..255");
+              bytes[i] = static_cast<std::uint8_t>(item->value);
+            }
+            return u32(volia::runtime::U32::from_big_endian(bytes));
+          }
           if (name == "число" || name == "число_з") {
             // DECISIONS п.85: `число(...)` — явне перетворення; семантика
             // збігається з еталонним volia.cpp: число -> без змін; логічне ->
