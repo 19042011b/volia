@@ -11,6 +11,8 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <cstring>
+#include <cstdint>
 #include <limits>
 #include <random>
 #include "volia_runtime_core.hpp"
@@ -1027,6 +1029,19 @@ class Interpreter {
             if (!volia::runtime::is_strict_utf8(decoded))
               fail("VOLIA_UTF8_INVALID", "Байтовий список не є коректним UTF-8");
             return string(std::move(decoded));
+          }
+          if (name == "байти_з_float64") {
+            arity(1);
+            const auto* source = std::get_if<double>(&arguments[0]->data);
+            if (!source) fail("VOLIA_FLOAT64_BYTE_SEQUENCE_TYPE", "байти_з_float64() очікує число");
+            if (!std::isfinite(*source)) fail("VOLIA_FLOAT64_NONFINITE", "Для канонічного кодування дозволені лише скінченні числа");
+            static_assert(sizeof(double) == sizeof(std::uint64_t), "IEEE-754 binary64 requires 64-bit double");
+            std::uint64_t bits = 0;
+            std::memcpy(&bits, source, sizeof(bits));
+            auto result = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
+            for (int shift = 56; shift >= 0; shift -= 8)
+              result->push_back(u32(volia::runtime::U32{static_cast<std::uint32_t>((bits >> shift) & 0xffu)}));
+            return array(result);
           }
           if (name == "байти_з_u32") {
             arity(1);
