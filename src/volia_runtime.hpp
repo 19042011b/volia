@@ -339,6 +339,7 @@ class Interpreter {
     if (std::holds_alternative<std::monostate>(v->data)) return false;
     if (auto p = std::get_if<bool>(&v->data)) return *p;
     if (auto p = std::get_if<double>(&v->data)) return *p != 0.0 && !std::isnan(*p);
+    if (auto p = std::get_if<volia::runtime::U32>(&v->data)) return p->value != 0u;
     if (auto p = std::get_if<std::string>(&v->data)) return !p->empty();
     if (auto p = std::get_if<ArrayRef>(&v->data)) return !(*p)->empty();
     if (auto p = std::get_if<DictRef>(&v->data)) return !(*p)->empty();
