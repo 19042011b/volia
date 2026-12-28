@@ -1144,6 +1144,29 @@ public:
                 ? value->rotate_right(count->value)
                 : value->rotate_left(count->value));
         }
+        if (name == "буфер_зчитати_текст") {
+            require(3);
+            const auto* buffer = args[0] ? std::get_if<ByteBufferRef>(&args[0]->data) : nullptr;
+            if (!buffer || !*buffer) type_error("Очікується байтовий буфер");
+            auto read_index = [&](const ValueRef& value) -> std::size_t {
+                const auto* number_value = value ? std::get_if<double>(&value->data) : nullptr;
+                if (!number_value || !std::isfinite(*number_value) || *number_value < 0.0 ||
+                    std::floor(*number_value) != *number_value ||
+                    *number_value >= static_cast<double>(std::numeric_limits<std::size_t>::max()))
+                    type_error("Зміщення та довжина мають бути невід'ємними цілими числами");
+                return static_cast<std::size_t>(*number_value);
+            };
+            const std::size_t offset = read_index(args[1]);
+            const std::size_t count = read_index(args[2]);
+            if (count > volia::runtime::ByteBuffer::maximum_size)
+                type_error("Завеликий текстовий діапазон");
+            std::string output(count, '\\0');
+            if (!(*buffer)->copy_range_to(reinterpret_cast<std::uint8_t*>(output.data()), offset, count))
+                type_error(context_.error.message);
+            if (!volia::runtime::is_strict_utf8(output))
+                type_error("Діапазон буфера не є коректним UTF-8");
+            return string(output);
+        }
         if (name == "байтовий_буфер") {
             require(0);
             return allocate<RuntimeValue>(allocate<volia::runtime::ByteBuffer>(context_));
