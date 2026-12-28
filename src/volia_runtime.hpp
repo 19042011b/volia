@@ -510,6 +510,11 @@ class Interpreter {
     if (n->type == "Unary") {
       auto v = eval(child(n, "operand")); current_node = n; auto op = unquote(field(n, "operator"));
       if (op == "не" || op == "!") return boolean(!truthy(v));
+      if (op == "~") {
+        const auto* value = std::get_if<volia::runtime::U32>(&v->data);
+        if (!value) fail("VOLIA_U32_OPERATOR_TYPE_MISMATCH", "Оператор ~ потребує u32");
+        return u32(value->bit_not());
+      }
       if (op == "-") return number(-as_number(v));
       if (op == "+") return number(as_number(v));
     }
@@ -531,7 +536,12 @@ class Interpreter {
         if (op == "+") return u32(left_u32->wrapping_add(*right_u32));
         if (op == "-") return u32(left_u32->wrapping_sub(*right_u32));
         if (op == "*") return u32(left_u32->wrapping_mul(*right_u32));
-        fail("VOLIA_U32_OPERATOR_UNSUPPORTED", "Для u32 наразі доступні лише +, - та *");
+        if (op == "&") return u32(left_u32->bit_and(*right_u32));
+        if (op == "|") return u32(left_u32->bit_or(*right_u32));
+        if (op == "^") return u32(left_u32->bit_xor(*right_u32));
+        if (op == "<<") return u32(left_u32->shift_left(right_u32->value));
+        if (op == ">>") return u32(left_u32->shift_right(right_u32->value));
+        fail("VOLIA_U32_OPERATOR_UNSUPPORTED", "Непідтримуваний оператор u32");
       }
       if (op == "+") {
         if (std::holds_alternative<std::string>(l->data) ||
