@@ -933,6 +933,35 @@ class Interpreter {
             }
             return u32(volia::runtime::U32::from_big_endian(bytes));
           }
+          if (name == "байт_додати") {
+            arity(2);
+            const auto* list = std::get_if<ArrayRef>(&arguments[0]->data);
+            const auto* byte = std::get_if<volia::runtime::U32>(&arguments[1]->data);
+            if (!list || !*list) fail("VOLIA_BYTE_SEQUENCE_TYPE", "Перший аргумент має бути списком");
+            if (!byte || byte->value > 255u) fail("VOLIA_BYTE_SEQUENCE_VALUE", "Байт має бути u32 у діапазоні 0..255");
+            if ((*list)->size() >= MAX_COLLECTION_ITEMS) fail("VOLIA_COLLECTION_LIMIT", "Список перевищує ліміт");
+            (*list)->push_back(u32(*byte));
+            return arguments[0];
+          }
+          if (name == "байт_зчитати" || name == "байт_записати") {
+            arity(name == "байт_зчитати" ? 2 : 3);
+            const auto* list = std::get_if<ArrayRef>(&arguments[0]->data);
+            if (!list || !*list) fail("VOLIA_BYTE_SEQUENCE_TYPE", "Перший аргумент має бути списком");
+            const double raw = as_number(arguments[1]);
+            if (!std::isfinite(raw) || std::floor(raw) != raw || raw < 0.0 ||
+                raw >= static_cast<double>((*list)->size()))
+              fail("VOLIA_BYTE_SEQUENCE_INDEX", "Індекс байта поза межами");
+            const auto index = static_cast<std::size_t>(raw);
+            if (name == "байт_зчитати") {
+              const auto* byte = std::get_if<volia::runtime::U32>(&(**list)[index]->data);
+              if (!byte || byte->value > 255u) fail("VOLIA_BYTE_SEQUENCE_VALUE", "Елемент не є байтом 0..255");
+              return u32(*byte);
+            }
+            const auto* byte = std::get_if<volia::runtime::U32>(&arguments[2]->data);
+            if (!byte || byte->value > 255u) fail("VOLIA_BYTE_SEQUENCE_VALUE", "Байт має бути u32 у діапазоні 0..255");
+            (**list)[index] = u32(*byte);
+            return arguments[0];
+          }
           if (name == "число" || name == "число_з") {
             // DECISIONS п.85: `число(...)` — явне перетворення; семантика
             // збігається з еталонним volia.cpp: число -> без змін; логічне ->
