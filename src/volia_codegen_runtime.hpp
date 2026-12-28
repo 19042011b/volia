@@ -1173,7 +1173,7 @@ public:
             const auto* index_value = args[1] ? std::get_if<double>(&args[1]->data) : nullptr;
             if (!index_value || !std::isfinite(*index_value) || *index_value < 0.0 ||
                 std::floor(*index_value) != *index_value ||
-                *index_value > static_cast<double>(std::numeric_limits<std::size_t>::max()))
+                *index_value >= static_cast<double>(std::numeric_limits<std::size_t>::max()))
                 type_error("Індекс має бути невід'ємним цілим числом");
             const auto index = static_cast<std::size_t>(*index_value);
             if (name == "буфер_зчитати") {
