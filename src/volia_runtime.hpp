@@ -143,7 +143,6 @@ class Interpreter {
   ValueRef make() { return make_runtime_shared<RuntimeValue>(); }
   ValueRef number(double x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef u32(volia::runtime::U32 x) { return make_runtime_shared<RuntimeValue>(x); }
-  ValueRef u32(volia::runtime::U32 x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef boolean(bool x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef string(std::string x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
   ValueRef array(ArrayRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
