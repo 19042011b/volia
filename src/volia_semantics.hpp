@@ -628,6 +628,11 @@ private:
       const std::string op = text(node, "operator");
       const std::string operand = infer(child(node, "operand"));
       require_value(child(node, "operand"), operand);
+      if (op == "~") {
+        if (operand != "u32" && operand != "unknown")
+          fail(node, "VOLIA_INVALID_U32_OPERATOR", "Оператор ~ потребує u32");
+        return remember(node, "u32");
+      }
       if (op == "не" || op == "!") {
         if (operand != "bool" && operand != "unknown")
           fail(node, "VOLIA_INVALID_OPERATOR_TYPES",
@@ -674,9 +679,10 @@ private:
         return remember(node, "list");
       if (left == "u32" || right == "u32") {
         if (left != "u32" || right != "u32" ||
-            (op != "+" && op != "-" && op != "*"))
+            (op != "+" && op != "-" && op != "*" && op != "&" &&
+             op != "|" && op != "^" && op != "<<" && op != ">>"))
           fail(node, "VOLIA_INVALID_U32_OPERATOR",
-               "Операції u32 підтримують лише +, - та * між двома значеннями u32");
+               "Операції u32 потребують два значення u32 та підтримують арифметику, бітові операції й зсуви");
         return remember(node, "u32");
       }
       if (!numeric(left) || !numeric(right))
