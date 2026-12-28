@@ -51,6 +51,7 @@ private:
       {"буфер_зчитати", {2, 2, {"byte_buffer", "number"}, "u32"}},
       {"буфер_записати", {3, 3, {"byte_buffer", "number", "u32"}, "byte_buffer"}},
       {"буфер_розмір", {1, 1, {"byte_buffer"}, "number"}},
+      {"буфер_зчитати_текст", {3, 3, {"byte_buffer", "number", "number"}, "text"}},
       {"utf8_байти", {1, 1, {"text"}, "list"}},
       {"текст_з_utf8_байтів", {1, 1, {"list"}, "text"}},
       {"байти_з_u32", {1, 1, {"u32"}, "list"}},
