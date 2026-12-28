@@ -672,6 +672,13 @@ private:
         return remember(node, "text");
       if (op == "+" && left == "list" && right == "list")
         return remember(node, "list");
+      if (left == "u32" || right == "u32") {
+        if (left != "u32" || right != "u32" ||
+            (op != "+" && op != "-" && op != "*"))
+          fail(node, "VOLIA_INVALID_U32_OPERATOR",
+               "Операції u32 підтримують лише +, - та * між двома значеннями u32");
+        return remember(node, "u32");
+      }
       if (!numeric(left) || !numeric(right))
         fail(node, "VOLIA_INVALID_OPERATOR_TYPES",
              "Арифметичний оператор «" + op + "» потребує числових операндів");
