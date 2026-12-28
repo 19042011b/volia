@@ -22,6 +22,12 @@ endif()
 
 enable_testing()
 
+# Exact fixed-width integer primitive tests used by cryptographic consumers.
+add_executable(volia_u32_primitives_test tests/u32_primitives.cpp)
+target_include_directories(volia_u32_primitives_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_features(volia_u32_primitives_test PRIVATE cxx_std_17)
+add_test(NAME volia_u32_primitives COMMAND volia_u32_primitives_test)
+
 function(add_volia_runtime_smoke target_name source_name test_name)
     set(generated_cpp ${CMAKE_CURRENT_BINARY_DIR}/${target_name}.cpp)
     add_custom_command(
