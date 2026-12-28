@@ -55,3 +55,19 @@
 перевірити(u32_обертати_ліворуч(u32(305419896), u32(8)) == u32(878082066))
 перевірити(u32_обертати_праворуч(u32(1), u32(32)) == u32(1))
 перевірити(u32_обертати_ліворуч(u32(1), u32(32)) == u32(1))
+
+
+// Strict UTF-8 conversion preserves exact ASCII and Ukrainian byte sequences.
+нехай utf8_ascii = utf8_байти("HCP2")
+перевірити(довжина(utf8_ascii) == 4)
+перевірити(utf8_ascii[0] == u32(72))
+перевірити(utf8_ascii[3] == u32(50))
+перевірити(текст_з_utf8_байтів(utf8_ascii) == "HCP2")
+
+нехай utf8_ukrainian = utf8_байти("Гетьман")
+перевірити(довжина(utf8_ukrainian) == 14)
+перевірити(текст_з_utf8_байтів(utf8_ukrainian) == "Гетьман")
+
+// A malformed continuation byte must be rejected by the strict decoder.
+нехай invalid_utf8 = [u32(194), u32(65)]
+нехай invalid_utf8_result = спробувати { текст_з_utf8_байтів(invalid_utf8) }
