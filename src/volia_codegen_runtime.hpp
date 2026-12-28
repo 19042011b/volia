@@ -614,6 +614,17 @@ public:
     // Single dispatch surface for generated expressions. All results remain ValueRef. / Єдина точка диспетчеризації згенерованих виразів. Усі результати залишаються ValueRef.
     ValueRef binary(const std::string& operation,
                     const ValueRef& left, const ValueRef& right) {
+        if (operation == "&" || operation == "|" || operation == "^" ||
+            operation == "<<" || operation == ">>") {
+            const auto* a = left ? std::get_if<volia::runtime::U32>(&left->data) : nullptr;
+            const auto* b = right ? std::get_if<volia::runtime::U32>(&right->data) : nullptr;
+            if (!a || !b) type_error("Бітові операції потребують два значення u32");
+            if (operation == "&") return u32(a->bit_and(*b));
+            if (operation == "|") return u32(a->bit_or(*b));
+            if (operation == "^") return u32(a->bit_xor(*b));
+            if (operation == "<<") return u32(a->shift_left(b->value));
+            return u32(a->shift_right(b->value));
+        }
         if (operation == "+") return add(left, right);
         if (operation == "-") return subtract(left, right);
         if (operation == "*") return multiply(left, right);
@@ -649,6 +660,11 @@ public:
     }
 
     ValueRef unary(const std::string& operation, const ValueRef& value) {
+        if (operation == "~") {
+            const auto* item = value ? std::get_if<volia::runtime::U32>(&value->data) : nullptr;
+            if (!item) type_error("Оператор ~ потребує u32");
+            return u32(item->bit_not());
+        }
         if (operation == "-") return negate(value);
         if (operation == "!" || operation == "не") return logical_not(value);
         if (operation == "+") {
