@@ -958,7 +958,7 @@ class Interpreter {
             const auto* index_value = std::get_if<double>(&arguments[1]->data);
             if (!index_value || !std::isfinite(*index_value) || *index_value < 0.0 ||
                 std::floor(*index_value) != *index_value ||
-                *index_value > static_cast<double>(std::numeric_limits<std::size_t>::max()))
+                *index_value >= static_cast<double>(std::numeric_limits<std::size_t>::max()))
               fail("VOLIA_INVALID_INDEX", "Індекс має бути невід'ємним цілим числом");
             const auto index = static_cast<std::size_t>(*index_value);
             if (name == "буфер_зчитати") {
