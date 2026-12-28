@@ -910,6 +910,16 @@ class Interpreter {
                fail("VOLIA_U32_RANGE_ERROR", "Значення u32 має бути цілим числом від 0 до 4294967295");
              return u32(*converted);
            }
+          if (name == "u32_обертати_праворуч" || name == "u32_обертати_ліворуч") {
+            arity(2);
+            const auto* value = std::get_if<volia::runtime::U32>(&arguments[0]->data);
+            const auto* count = std::get_if<volia::runtime::U32>(&arguments[1]->data);
+            if (!value || !count)
+              fail("VOLIA_U32_TYPE_ERROR", "Обертання u32 очікує два аргументи u32");
+            return u32(name == "u32_обертати_праворуч"
+              ? value->rotate_right(count->value)
+              : value->rotate_left(count->value));
+          }
           if (name == "байти_з_u32") {
             arity(1);
             const auto* source = std::get_if<volia::runtime::U32>(&arguments[0]->data);
