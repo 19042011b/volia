@@ -171,9 +171,13 @@ class Parser {
     if(o=="або"||o=="||")return 1;
     if(o=="і"||o=="&&")return 2;
     if(o=="=="||o=="!="||o=="<"||o=="<="||o==">"||o==">=")return 3;
-    if(o=="+"||o=="-")return 4;
-    if(o=="*"||o=="/"||o=="%")return 5;
-    if(o=="**")return 7;
+    if(o=="|")return 4;
+    if(o=="^")return 5;
+    if(o=="&")return 6;
+    if(o=="<<"||o==">>")return 7;
+    if(o=="+"||o=="-")return 8;
+    if(o=="*"||o=="/"||o=="%")return 9;
+    if(o=="**")return 11;
     return -1;
   }
   Node* primary(){
