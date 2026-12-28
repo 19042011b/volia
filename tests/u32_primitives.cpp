@@ -67,6 +67,11 @@ int main() {
         assert(buffer.copy_to(output.data(), output.size()));
         assert(output[volia::runtime::ByteBuffer::segment_size + 1u] == 0xA5u);
         assert(context.live_bytes >= input.size());
+        std::vector<std::uint8_t> range(4u);
+        assert(buffer.copy_range_to(range.data(), volia::runtime::ByteBuffer::segment_size - 2u, range.size()));
+        assert(range[0] == 0xFEu && range[1] == 0xFFu &&
+               range[2] == 0x00u && range[3] == 0xA5u);
+        assert(!buffer.copy_range_to(range.data(), buffer.size() - 1u, range.size()));
     }
 
     // A failed multi-segment append must leave the buffer unchanged.
