@@ -53,6 +53,7 @@ using DictValue = std::pair<const std::string, ValueRef>;
 using DictStorage = std::map<std::string, ValueRef, std::less<std::string>,
     volia::runtime::ContextAllocator<DictValue>>;
 using ArrayRef = std::shared_ptr<ArrayStorage>;
+using ByteBufferRef = std::shared_ptr<volia::runtime::ByteBuffer>;
 using DictRef = std::shared_ptr<DictStorage>;
 
 #ifdef VOLIA_GUI_ENABLED
@@ -71,16 +72,16 @@ using WindowRef = std::shared_ptr<GuiWindow>;
 struct RuntimeValue {
 #if defined(VOLIA_GUI_ENABLED) && defined(VOLIA_AI_ENABLED)
     std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
-                 ArrayRef, DictRef, ObjectRef, WindowRef, TensorRef, GpuBufferRef> data;
+                 ArrayRef, DictRef, ObjectRef, ByteBufferRef, WindowRef, TensorRef, GpuBufferRef> data;
 #elif defined(VOLIA_GUI_ENABLED)
     std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
-                 ArrayRef, DictRef, ObjectRef, WindowRef> data;
+                 ArrayRef, DictRef, ObjectRef, ByteBufferRef, WindowRef> data;
 #elif defined(VOLIA_AI_ENABLED)
     std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
-                 ArrayRef, DictRef, ObjectRef, TensorRef, GpuBufferRef> data;
+                 ArrayRef, DictRef, ObjectRef, ByteBufferRef, TensorRef, GpuBufferRef> data;
 #else
     std::variant<std::monostate, double, bool, std::string, volia::runtime::U32,
-                 ArrayRef, DictRef, ObjectRef> data;
+                 ArrayRef, DictRef, ObjectRef, ByteBufferRef> data;
 #endif
     RuntimeValue() : data(std::monostate{}) {}
     explicit RuntimeValue(double v) : data(v) {}
@@ -90,6 +91,7 @@ struct RuntimeValue {
     explicit RuntimeValue(ArrayRef v) : data(std::move(v)) {}
     explicit RuntimeValue(DictRef v) : data(std::move(v)) {}
     explicit RuntimeValue(ObjectRef v) : data(std::move(v)) {}
+    explicit RuntimeValue(ByteBufferRef v) : data(std::move(v)) {}
 #ifdef VOLIA_GUI_ENABLED
     explicit RuntimeValue(WindowRef v) : data(std::move(v)) {}
 #endif
@@ -148,6 +150,7 @@ class Interpreter {
   ValueRef array(ArrayRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
   ValueRef dictionary(DictRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
   ValueRef object(ObjectRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
+  ValueRef byte_buffer(ByteBufferRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
 #ifdef VOLIA_GUI_ENABLED
   ValueRef window(WindowRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
 #endif
@@ -343,6 +346,7 @@ class Interpreter {
     if (auto p = std::get_if<std::string>(&v->data)) return !p->empty();
     if (auto p = std::get_if<ArrayRef>(&v->data)) return !(*p)->empty();
     if (auto p = std::get_if<DictRef>(&v->data)) return !(*p)->empty();
+    if (auto p = std::get_if<ByteBufferRef>(&v->data)) return *p && !(*p)->empty();
     return false;
   }
   static std::string display(const ValueRef& v) {
@@ -354,6 +358,7 @@ class Interpreter {
       i=0;i<(*p)->size();++i) { if(i) out += ", "; out += display((*p)->at(i)); } return out + "]";
         }
     if (auto object = std::get_if<ObjectRef>(&v->data)) return *object ? "<об'єкт " + (*object)->class_name + ">" : "<порожній об'єкт>";
+    if (auto p = std::get_if<ByteBufferRef>(&v->data)) return *p ? "<байтовий буфер " + std::to_string((*p)->size()) + ">" : "<порожній байтовий буфер>";
     if (auto p = std::get_if<DictRef>(&v->data)) { std::string out = "{"; bool first = true; for
       (const auto& kv : **p) { if (!first) out += ", "; first = false; out += kv.first +
         ": " + display(kv.second); } return out + "}"; }
@@ -373,6 +378,7 @@ class Interpreter {
     if (std::holds_alternative<std::string>(v->data)) return 3;
     if (std::holds_alternative<ArrayRef>(v->data)) return 4;
     if (std::holds_alternative<DictRef>(v->data)) return 5;
+    if (std::holds_alternative<ByteBufferRef>(v->data)) return 7;
     return 0;
   }
   bool equal_values(const ValueRef& a, const ValueRef& b) {
@@ -919,6 +925,49 @@ class Interpreter {
             return u32(name == "u32_обертати_праворуч"
               ? value->rotate_right(count->value)
               : value->rotate_left(count->value));
+          }
+          if (name == "байтовий_буфер") {
+            arity(0);
+            return byte_buffer(make_runtime_shared<volia::runtime::ByteBuffer>(runtime_context));
+          }
+          if (name == "буфер_додати_байт" || name == "буфер_зчитати" ||
+              name == "буфер_записати" || name == "буфер_додати_текст" ||
+              name == "буфер_розмір") {
+            const std::size_t expected = name == "буфер_додати_байт" || name == "буфер_записати" ? 3 :
+              (name == "буфер_зчитати" || name == "буфер_додати_текст" ? 2 : 1);
+            arity(expected);
+            const auto* buffer = std::get_if<ByteBufferRef>(&arguments[0]->data);
+            if (!buffer || !*buffer) fail("VOLIA_BYTE_BUFFER_TYPE", "Очікується байтовий буфер");
+            if (name == "буфер_розмір") return number(static_cast<double>((*buffer)->size()));
+            if (name == "буфер_додати_байт") {
+              const auto* byte = std::get_if<volia::runtime::U32>(&arguments[1]->data);
+              if (!byte || byte->value > 255u) fail("VOLIA_BYTE_SEQUENCE_VALUE", "Байт має бути u32 у діапазоні 0..255");
+              if (!(*buffer)->append(static_cast<std::uint8_t>(byte->value))) fail(runtime_context.error.code, runtime_context.error.message);
+              return arguments[0];
+            }
+            if (name == "буфер_додати_текст") {
+              const auto* value = std::get_if<std::string>(&arguments[1]->data);
+              if (!value || !volia::runtime::is_strict_utf8(*value)) fail("VOLIA_UTF8_INVALID", "Очікується коректний UTF-8 текст");
+              if (!(*buffer)->append(reinterpret_cast<const std::uint8_t*>(value->data()), value->size()))
+                fail(runtime_context.error.code, runtime_context.error.message);
+              return arguments[0];
+            }
+            const auto* index_value = std::get_if<double>(&arguments[1]->data);
+            if (!index_value || !std::isfinite(*index_value) || *index_value < 0.0 ||
+                std::floor(*index_value) != *index_value ||
+                *index_value > static_cast<double>(std::numeric_limits<std::size_t>::max()))
+              fail("VOLIA_INVALID_INDEX", "Індекс має бути невід'ємним цілим числом");
+            const auto index = static_cast<std::size_t>(*index_value);
+            if (name == "буфер_зчитати") {
+              std::uint8_t value = 0;
+              if (!(*buffer)->read(index, value)) fail(runtime_context.error.code, runtime_context.error.message);
+              return u32(volia::runtime::U32{value});
+            }
+            const auto* byte = std::get_if<volia::runtime::U32>(&arguments[2]->data);
+            if (!byte || byte->value > 255u) fail("VOLIA_BYTE_SEQUENCE_VALUE", "Байт має бути u32 у діапазоні 0..255");
+            if (!(*buffer)->write(index, static_cast<std::uint8_t>(byte->value)))
+              fail(runtime_context.error.code, runtime_context.error.message);
+            return arguments[0];
           }
           if (name == "utf8_байти") {
             arity(1);
