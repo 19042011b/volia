@@ -920,6 +920,37 @@ class Interpreter {
               ? value->rotate_right(count->value)
               : value->rotate_left(count->value));
           }
+          if (name == "utf8_байти") {
+            arity(1);
+            const auto* source = std::get_if<std::string>(&arguments[0]->data);
+            if (!source) fail("VOLIA_UTF8_TYPE", "utf8_байти() очікує текст");
+            if (!volia::runtime::is_strict_utf8(*source))
+              fail("VOLIA_UTF8_INVALID", "Текст містить некоректну послідовність UTF-8");
+            if (source->size() > MAX_COLLECTION_ITEMS)
+              fail("VOLIA_COLLECTION_LIMIT", "UTF-8 послідовність перевищує ліміт списку");
+            auto result = make_runtime_shared<ArrayStorage>(volia::runtime::ContextAllocator<ValueRef>(runtime_context));
+            for (const unsigned char byte : *source)
+              result->push_back(u32(volia::runtime::U32{byte}));
+            return array(result);
+          }
+          if (name == "текст_з_utf8_байтів") {
+            arity(1);
+            const auto* source = std::get_if<ArrayRef>(&arguments[0]->data);
+            if (!source || !*source) fail("VOLIA_BYTE_SEQUENCE_TYPE", "Очікується список байтів");
+            if ((*source)->size() > MAX_COLLECTION_ITEMS)
+              fail("VOLIA_COLLECTION_LIMIT", "UTF-8 послідовність перевищує ліміт тексту");
+            std::string decoded;
+            decoded.reserve((*source)->size());
+            for (const auto& item : **source) {
+              const auto* byte = std::get_if<volia::runtime::U32>(&item->data);
+              if (!byte || byte->value > 255u)
+                fail("VOLIA_BYTE_SEQUENCE_VALUE", "Кожен елемент має бути u32 у діапазоні 0..255");
+              decoded.push_back(static_cast<char>(byte->value));
+            }
+            if (!volia::runtime::is_strict_utf8(decoded))
+              fail("VOLIA_UTF8_INVALID", "Байтовий список не є коректним UTF-8");
+            return string(std::move(decoded));
+          }
           if (name == "байти_з_u32") {
             arity(1);
             const auto* source = std::get_if<volia::runtime::U32>(&arguments[0]->data);
