@@ -143,6 +143,7 @@ class Interpreter {
   ValueRef make() { return make_runtime_shared<RuntimeValue>(); }
   ValueRef number(double x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef u32(volia::runtime::U32 x) { return make_runtime_shared<RuntimeValue>(x); }
+  ValueRef u32(volia::runtime::U32 x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef boolean(bool x) { return make_runtime_shared<RuntimeValue>(x); }
   ValueRef string(std::string x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
   ValueRef array(ArrayRef x) { return make_runtime_shared<RuntimeValue>(std::move(x)); }
@@ -879,14 +880,14 @@ class Interpreter {
            if (name == "u32" || name == "uint32") {
              arity(1);
              if (auto existing = std::get_if<volia::runtime::U32>(&arguments[0]->data))
-               return make(*existing);
+               return u32(*existing);
              auto source = std::get_if<double>(&arguments[0]->data);
              if (!source)
                fail("VOLIA_U32_TYPE_ERROR", "u32() очікує число або значення u32");
              auto converted = volia::runtime::U32::from_number(*source);
              if (!converted)
                fail("VOLIA_U32_RANGE_ERROR", "Значення u32 має бути цілим числом від 0 до 4294967295");
-             return make(*converted);
+             return u32(*converted);
            }
           if (name == "число" || name == "число_з") {
             // DECISIONS п.85: `число(...)` — явне перетворення; семантика
