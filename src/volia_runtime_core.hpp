@@ -248,4 +248,99 @@ inline void fill_bytes(void* destination, std::uint8_t value, std::size_t size) 
     if (size && destination) std::memset(destination, value, size);
 }
 
+
+// Segmented byte storage for binary formats larger than Volia's ordinary
+// collection limit. Each segment is independently allocated and accounted
+// against the owning runtime Context.
+class ByteBuffer {
+public:
+    static constexpr std::size_t segment_size = 1024u * 1024u;
+    static constexpr std::size_t maximum_size = 256u * 1024u * 1024u;
+
+private:
+    using Segment = std::vector<std::uint8_t, ContextAllocator<std::uint8_t>>;
+    using SegmentAllocator = ContextAllocator<Segment>;
+    using Segments = std::vector<Segment, SegmentAllocator>;
+
+    Context* context_;
+    Segments segments_;
+    std::size_t size_ = 0;
+
+public:
+    explicit ByteBuffer(Context& context)
+        : context_(&context), segments_(SegmentAllocator(context)) {}
+
+    ByteBuffer(const ByteBuffer&) = delete;
+    ByteBuffer& operator=(const ByteBuffer&) = delete;
+    ByteBuffer(ByteBuffer&&) = default;
+    ByteBuffer& operator=(ByteBuffer&&) = default;
+
+    std::size_t size() const noexcept { return size_; }
+    bool empty() const noexcept { return size_ == 0; }
+
+    bool append(std::uint8_t byte) noexcept {
+        return append(&byte, 1);
+    }
+
+    bool append(const std::uint8_t* source, std::size_t count) noexcept {
+        if (count == 0) return true;
+        if (!source)
+            return context_->fail(Status::invalid_argument, "VOLIA_BYTE_BUFFER_SOURCE",
+                                  "Не задано джерело байтів.");
+        if (count > maximum_size - size_)
+            return context_->fail(Status::collection_limit, "VOLIA_BYTE_BUFFER_LIMIT",
+                                  "Перевищено максимальний розмір байтового буфера.");
+        std::size_t consumed = 0;
+        try {
+            while (consumed < count) {
+                if (segments_.empty() || segments_.back().size() == segment_size) {
+                    segments_.emplace_back(ContextAllocator<std::uint8_t>(*context_));
+                    segments_.back().reserve(segment_size);
+                }
+                Segment& segment = segments_.back();
+                const std::size_t available = segment_size - segment.size();
+                const std::size_t amount = (count - consumed < available)
+                    ? count - consumed : available;
+                segment.insert(segment.end(), source + consumed, source + consumed + amount);
+                consumed += amount;
+                size_ += amount;
+            }
+        } catch (const std::bad_alloc&) {
+            return context_->fail(Status::out_of_memory, "VOLIA_BYTE_BUFFER_MEMORY",
+                                  "Не вдалося виділити пам'ять для байтового буфера.");
+        }
+        return true;
+    }
+
+    bool read(std::size_t index, std::uint8_t& output) const noexcept {
+        if (index >= size_)
+            return context_->fail(Status::invalid_argument, "VOLIA_BYTE_BUFFER_INDEX",
+                                  "Індекс байтового буфера поза межами.");
+        output = segments_[index / segment_size][index % segment_size];
+        return true;
+    }
+
+    bool write(std::size_t index, std::uint8_t value) noexcept {
+        if (index >= size_)
+            return context_->fail(Status::invalid_argument, "VOLIA_BYTE_BUFFER_INDEX",
+                                  "Індекс байтового буфера поза межами.");
+        segments_[index / segment_size][index % segment_size] = value;
+        return true;
+    }
+
+    bool copy_to(std::uint8_t* destination, std::size_t capacity) const noexcept {
+        if (capacity < size_ || (size_ && !destination))
+            return context_->fail(Status::invalid_argument, "VOLIA_BYTE_BUFFER_DESTINATION",
+                                  "Буфер призначення замалий або не заданий.");
+        std::size_t offset = 0;
+        for (const auto& segment : segments_) {
+            if (!segment.empty()) {
+                std::memcpy(destination + offset, segment.data(), segment.size());
+                offset += segment.size();
+            }
+        }
+        return true;
+    }
+};
+
 } // namespace volia::runtime
