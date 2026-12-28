@@ -302,6 +302,7 @@ private:
       return "bool";
     if (name == "список" || name == "list") return "list";
     if (name == "словник" || name == "dict") return "dict";
+    if (name == "байтовий_буфер" || name == "byte_buffer") return "byte_buffer";
     if (name == "нічого" || name == "порожній" || name == "void") return "nothing";
     return name.empty() || name == "null" ? "unknown" : name;
   }
@@ -320,7 +321,7 @@ private:
   bool known_type(const std::string& type) const {
     return type == "unknown" || type == "integer" || type == "float" ||
            type == "number" || type == "u32" || type == "text" || type == "bool" ||
-           type == "list" || type == "dict" || type == "nothing" ||
+           type == "list" || type == "dict" || type == "byte_buffer" || type == "nothing" ||
            class_names_.find(type) != class_names_.end();
   }
 
