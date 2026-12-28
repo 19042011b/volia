@@ -876,6 +876,18 @@ class Interpreter {
                 list->erase(list->begin() + static_cast<std::ptrdiff_t>(adjusted)); return result;
           }
           if (name == "текст" || name == "str") { arity(1); return string(display(arguments[0])); }
+           if (name == "u32" || name == "uint32") {
+             arity(1);
+             if (auto existing = std::get_if<volia::runtime::U32>(&arguments[0]->data))
+               return make(*existing);
+             auto source = std::get_if<double>(&arguments[0]->data);
+             if (!source)
+               fail("VOLIA_U32_TYPE_ERROR", "u32() очікує число або значення u32");
+             auto converted = volia::runtime::U32::from_number(*source);
+             if (!converted)
+               fail("VOLIA_U32_RANGE_ERROR", "Значення u32 має бути цілим числом від 0 до 4294967295");
+             return make(*converted);
+           }
           if (name == "число" || name == "число_з") {
             // DECISIONS п.85: `число(...)` — явне перетворення; семантика
             // збігається з еталонним volia.cpp: число -> без змін; логічне ->
@@ -1072,6 +1084,7 @@ class Interpreter {
             const ValueRef& v = arguments[0];
             if (std::holds_alternative<std::monostate>(v->data)) return string("null");
             if (std::holds_alternative<double>(v->data)) return string("число");
+             if (std::holds_alternative<volia::runtime::U32>(v->data)) return string("u32");
             if (std::holds_alternative<std::string>(v->data)) return string("текст");
             if (std::holds_alternative<bool>(v->data)) return string("логічне значення");
             if (std::holds_alternative<ArrayRef>(v->data)) return string("список");
