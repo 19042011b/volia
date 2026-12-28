@@ -1164,7 +1164,7 @@ public:
                 type_error("Завеликий текстовий діапазон");
             if (count > context_.limits.max_single_allocation)
                 type_error("Текстовий діапазон перевищує ліміт одного виділення пам'яті");
-            std::string output(count, '\\0');
+            std::string output(count, '\0');
             if (!(*buffer)->copy_range_to(reinterpret_cast<std::uint8_t*>(output.data()), offset, count))
                 type_error(context_.error.message);
             if (!volia::runtime::is_strict_utf8(output))
