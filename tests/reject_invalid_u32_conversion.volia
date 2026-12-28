@@ -1,0 +1,2 @@
+// Must fail: negative values are outside the u32 domain.
+нехай недопустиме = u32(-1)
