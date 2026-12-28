@@ -331,7 +331,7 @@ class Parser {
     return z;
   }
   Node* unary(){
-    if(at("-")||at("+")||at("!")){
+    if(at("-")||at("+")||at("!")||at("~")){
       Tok o=take();
       Node*v=expr(6);
       Node*z=n("Unary",
