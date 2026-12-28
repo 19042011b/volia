@@ -945,12 +945,14 @@ class Interpreter {
             const std::size_t count = read_index(arguments[2]);
             if (count > volia::runtime::ByteBuffer::maximum_size)
               fail("VOLIA_BYTE_BUFFER_RANGE", "Завеликий текстовий діапазон");
+            if (count > runtime_context.limits.max_single_allocation)
+              fail("VOLIA_ALLOCATION_LIMIT", "Текстовий діапазон перевищує ліміт одного виділення пам'яті");
             std::string output(count, '\\0');
             if (!(*buffer)->copy_range_to(reinterpret_cast<std::uint8_t*>(output.data()), offset, count))
               fail(runtime_context.error.code, runtime_context.error.message);
             if (!volia::runtime::is_strict_utf8(output))
               fail("VOLIA_UTF8_INVALID", "Діапазон буфера не є коректним UTF-8");
-            return string(output);
+            return string(std::move(output));
           }
           if (name == "байтовий_буфер") {
             arity(0);
