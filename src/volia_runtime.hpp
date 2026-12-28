@@ -521,6 +521,16 @@ class Interpreter {
         "right"))));
       auto r = eval(child(n, "right"));
       current_node = n;
+      const auto* left_u32 = std::get_if<volia::runtime::U32>(&l->data);
+      const auto* right_u32 = std::get_if<volia::runtime::U32>(&r->data);
+      if (left_u32 || right_u32) {
+        if (!left_u32 || !right_u32)
+          fail("VOLIA_U32_OPERATOR_TYPE_MISMATCH", "Операції u32 потребують два операнди типу u32");
+        if (op == "+") return u32(left_u32->wrapping_add(*right_u32));
+        if (op == "-") return u32(left_u32->wrapping_sub(*right_u32));
+        if (op == "*") return u32(left_u32->wrapping_mul(*right_u32));
+        fail("VOLIA_U32_OPERATOR_UNSUPPORTED", "Для u32 наразі доступні лише +, - та *");
+      }
       if (op == "+") {
         if (std::holds_alternative<std::string>(l->data) ||
           std::holds_alternative<std::string>(r->data))
