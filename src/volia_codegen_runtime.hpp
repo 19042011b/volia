@@ -190,6 +190,11 @@ public:
 
     ValueRef add(const ValueRef& left, const ValueRef& right) {
         if (!left || !right) type_error("Порожнє посилання в операції додавання");
+        if (const auto* a = std::get_if<volia::runtime::U32>(&left->data)) {
+            const auto* b = std::get_if<volia::runtime::U32>(&right->data);
+            if (!b) type_error("Для u32-додавання потрібні два значення u32");
+            return u32(a->wrapping_add(*b));
+        }
         if (const auto* a = std::get_if<double>(&left->data)) {
             const auto* b = std::get_if<double>(&right->data);
             if (!b) type_error("Для додавання чисел потрібні два числа");
@@ -229,10 +234,24 @@ public:
     }
 
     ValueRef subtract(const ValueRef& left, const ValueRef& right) {
+        if (left && right) {
+            if (const auto* a = std::get_if<volia::runtime::U32>(&left->data)) {
+                const auto* b = std::get_if<volia::runtime::U32>(&right->data);
+                if (!b) type_error("Для u32-віднімання потрібні два значення u32");
+                return u32(a->wrapping_sub(*b));
+            }
+        }
         return number(number_value(left) - number_value(right));
     }
 
     ValueRef multiply(const ValueRef& left, const ValueRef& right) {
+        if (left && right) {
+            if (const auto* a = std::get_if<volia::runtime::U32>(&left->data)) {
+                const auto* b = std::get_if<volia::runtime::U32>(&right->data);
+                if (!b) type_error("Для u32-множення потрібні два значення u32");
+                return u32(a->wrapping_mul(*b));
+            }
+        }
         return number(number_value(left) * number_value(right));
     }
 
