@@ -1135,6 +1135,15 @@ public:
                 type_error("Значення u32 має бути цілим числом від 0 до 4294967295");
             return u32(*converted);
         }
+        if (name == "u32_обертати_праворуч" || name == "u32_обертати_ліворуч") {
+            require(2);
+            const auto* value = args[0] ? std::get_if<volia::runtime::U32>(&args[0]->data) : nullptr;
+            const auto* count = args[1] ? std::get_if<volia::runtime::U32>(&args[1]->data) : nullptr;
+            if (!value || !count) type_error("Обертання u32 очікує два аргументи u32");
+            return u32(name == "u32_обертати_праворуч"
+                ? value->rotate_right(count->value)
+                : value->rotate_left(count->value));
+        }
         if (name == "байти_з_u32") {
             require(1);
             const auto* source = args[0] ? std::get_if<volia::runtime::U32>(&args[0]->data) : nullptr;
