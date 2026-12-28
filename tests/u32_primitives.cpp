@@ -69,5 +69,20 @@ int main() {
         assert(context.live_bytes >= input.size());
     }
 
+    // A failed multi-segment append must leave the buffer unchanged.
+    {
+        volia::runtime::Context context;
+        context.limits.max_live_bytes =
+            volia::runtime::ByteBuffer::segment_size + 2048u;
+        volia::runtime::ByteBuffer buffer(context);
+        std::vector<std::uint8_t> input(
+            volia::runtime::ByteBuffer::segment_size + 1u, 0x5Au);
+        assert(!buffer.append(input.data(), input.size()));
+        assert(buffer.size() == 0u);
+        assert(buffer.empty());
+        std::uint8_t value = 0;
+        assert(!buffer.read(0u, value));
+    }
+
     return 0;
 }
