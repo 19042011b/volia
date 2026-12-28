@@ -41,6 +41,8 @@ private:
 
   static const std::unordered_map<std::string, BuiltinSignature>& builtins() {
     static const std::unordered_map<std::string, BuiltinSignature> table = {
+      {"u32", {1, 1, {""}, "u32"}},
+      {"uint32", {1, 1, {""}, "u32"}},
       {"довжина", {1, 1, {""}, "number"}},
       {"розмір", {1, 1, {""}, "number"}},
       {"length", {1, 1, {""}, "number"}},
