@@ -49,6 +49,9 @@ function(add_volia_runtime_smoke target_name source_name test_name)
 endfunction()
 
 add_volia_runtime_smoke(volia_runtime_smoke smoke.volia volia_generated_cpp_runtime)
+add_volia_runtime_smoke(volia_u32_language_smoke u32_language_smoke.volia volia_u32_language_runtime)
+add_volia_runtime_smoke(volia_reject_invalid_u32 reject_invalid_u32_conversion.volia volia_rejects_invalid_u32_conversion)
+set_tests_properties(volia_rejects_invalid_u32_conversion PROPERTIES WILL_FAIL TRUE)
 add_volia_runtime_smoke(volia_builtins_smoke builtins_smoke.volia volia_stable_builtins_runtime)
 add_volia_runtime_smoke(volia_collections_smoke collections_smoke.volia volia_stable_collections_runtime)
 add_volia_runtime_smoke(volia_text_numeric_extended_smoke text_numeric_extended_smoke.volia volia_stable_text_numeric_extended_runtime)
@@ -90,6 +93,11 @@ add_test(
 )
 
 # Standalone interpreter smoke test / Перевірка окремого інтерпретатора.
+add_test(
+    NAME volia_run_u32_language_smoke
+    COMMAND volia_run ${CMAKE_CURRENT_SOURCE_DIR}/tests/u32_language_smoke.volia
+)
+
 add_test(
     NAME volia_run_cli_smoke
     COMMAND volia_run ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_smoke.volia
