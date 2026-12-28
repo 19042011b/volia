@@ -1,4 +1,8 @@
 #include "../src/volia_u32.hpp"
+#include "../src/volia_runtime_core.hpp"
+
+#include <cstdint>
+#include <vector>
 
 #include <cassert>
 #include <limits>
@@ -40,5 +44,30 @@ int main() {
     assert(bytes[0] == 0x12u && bytes[1] == 0x34u &&
            bytes[2] == 0x56u && bytes[3] == 0x78u);
     assert(U32::from_big_endian(bytes).value == 0x12345678u);
+
+    // Segmented byte buffers cross segment boundaries without using a
+    // single allocation larger than the runtime's per-allocation limit.
+    {
+        volia::runtime::Context context;
+        volia::runtime::ByteBuffer buffer(context);
+        std::vector<std::uint8_t> input(volia::runtime::ByteBuffer::segment_size + 3u);
+        for (std::size_t i = 0; i < input.size(); ++i)
+            input[i] = static_cast<std::uint8_t>(i & 0xffu);
+        assert(buffer.append(input.data(), input.size()));
+        assert(buffer.size() == input.size());
+        std::uint8_t value = 0;
+        assert(buffer.read(volia::runtime::ByteBuffer::segment_size - 1u, value));
+        assert(value == 0xffu);
+        assert(buffer.read(volia::runtime::ByteBuffer::segment_size, value));
+        assert(value == 0u);
+        assert(buffer.write(volia::runtime::ByteBuffer::segment_size + 1u, 0xA5u));
+        assert(buffer.read(volia::runtime::ByteBuffer::segment_size + 1u, value));
+        assert(value == 0xA5u);
+        std::vector<std::uint8_t> output(input.size());
+        assert(buffer.copy_to(output.data(), output.size()));
+        assert(output[volia::runtime::ByteBuffer::segment_size + 1u] == 0xA5u);
+        assert(context.live_bytes >= input.size());
+    }
+
     return 0;
 }
