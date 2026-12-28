@@ -196,7 +196,7 @@ std::vector<Tok> Lexer::run() {
                 "Невідомий Unicode-символ поза допустимим ідентифікатором. / Unknown Unicode character outside a valid identifier.",
                 Pos{line_, col_});
     }
-    static const std::vector<std::string> ops = {"==","!=","<=",">=","+=","-=","*=","/=","%=","**=","**","->","&&","||"};
+    static const std::vector<std::string> ops = {"**=","<<",">>","==","!=","<=",">=","+=","-=","*=","/=","%=","**","->","&&","||"};
     bool ok = false;
     for (auto& op : ops) {
       if (index + op.size() <= source.size() && source.compare(index, op.size(), op) == 0) {
@@ -251,7 +251,7 @@ inline std::string volia_tokenize(const std::string& code) {
         "перемістити_шлях", "список_папки", "помилка_файлу", "інформація_файлу",
         "виконати_команду", "лексеми"};
     static const std::vector<std::string> operators = {
-        "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "**=", "**", "->", "&&", "||"};
+        "**=", "<<", ">>", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "**", "->", "&&", "||"};
     const auto is_digit = [](unsigned char c) { return c >= '0' && c <= '9'; };
     const auto is_letter = [](unsigned char c) {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
