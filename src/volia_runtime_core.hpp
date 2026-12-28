@@ -6,10 +6,50 @@
 #include <cstring>
 #include <limits>
 #include <new>
+#include <string>
 #include <type_traits>
 #include <utility>
 
 namespace volia::runtime {
+
+// Strict UTF-8 validation: rejects overlong forms, surrogate code points,
+// invalid continuation bytes, truncated sequences, and values above U+10FFFF.
+inline bool is_strict_utf8(const std::string& text) noexcept {
+    const auto* bytes = reinterpret_cast<const unsigned char*>(text.data());
+    const std::size_t size = text.size();
+    std::size_t i = 0;
+    while (i < size) {
+        const unsigned char lead = bytes[i++];
+        if (lead <= 0x7Fu) continue;
+        if (lead >= 0xC2u && lead <= 0xDFu) {
+            if (i >= size || (bytes[i++] & 0xC0u) != 0x80u) return false;
+            continue;
+        }
+        if (lead >= 0xE0u && lead <= 0xEFu) {
+            if (i + 1 >= size) return false;
+            const unsigned char b1 = bytes[i++];
+            const unsigned char b2 = bytes[i++];
+            if ((b1 & 0xC0u) != 0x80u || (b2 & 0xC0u) != 0x80u) return false;
+            if (lead == 0xE0u && b1 < 0xA0u) return false;
+            if (lead == 0xEDu && b1 >= 0xA0u) return false;
+            continue;
+        }
+        if (lead >= 0xF0u && lead <= 0xF4u) {
+            if (i + 2 >= size) return false;
+            const unsigned char b1 = bytes[i++];
+            const unsigned char b2 = bytes[i++];
+            const unsigned char b3 = bytes[i++];
+            if ((b1 & 0xC0u) != 0x80u || (b2 & 0xC0u) != 0x80u ||
+                (b3 & 0xC0u) != 0x80u) return false;
+            if (lead == 0xF0u && b1 < 0x90u) return false;
+            if (lead == 0xF4u && b1 > 0x8Fu) return false;
+            continue;
+        }
+        return false;
+    }
+    return true;
+}
+
 
 enum class Status : std::uint32_t {
     ok = 0,
