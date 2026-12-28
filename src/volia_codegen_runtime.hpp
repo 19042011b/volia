@@ -1144,6 +1144,48 @@ public:
                 ? value->rotate_right(count->value)
                 : value->rotate_left(count->value));
         }
+        if (name == "байтовий_буфер") {
+            require(0);
+            return allocate<RuntimeValue>(allocate<volia::runtime::ByteBuffer>(context_));
+        }
+        if (name == "буфер_додати_байт" || name == "буфер_зчитати" ||
+            name == "буфер_записати" || name == "буфер_додати_текст" ||
+            name == "буфер_розмір") {
+            const std::size_t expected = name == "буфер_додати_байт" || name == "буфер_записати" ? 3 :
+                (name == "буфер_зчитати" || name == "буфер_додати_текст" ? 2 : 1);
+            require(expected);
+            const auto* buffer = args[0] ? std::get_if<ByteBufferRef>(&args[0]->data) : nullptr;
+            if (!buffer || !*buffer) type_error("Очікується байтовий буфер");
+            if (name == "буфер_розмір") return number(static_cast<double>((*buffer)->size()));
+            if (name == "буфер_додати_байт") {
+                const auto* byte = args[1] ? std::get_if<volia::runtime::U32>(&args[1]->data) : nullptr;
+                if (!byte || byte->value > 255u) type_error("Байт має бути u32 у діапазоні 0..255");
+                if (!(*buffer)->append(static_cast<std::uint8_t>(byte->value))) type_error(context_.error.message);
+                return args[0];
+            }
+            if (name == "буфер_додати_текст") {
+                const auto* value = args[1] ? std::get_if<std::string>(&args[1]->data) : nullptr;
+                if (!value || !volia::runtime::is_strict_utf8(*value)) type_error("Очікується коректний UTF-8 текст");
+                if (!(*buffer)->append(reinterpret_cast<const std::uint8_t*>(value->data()), value->size()))
+                    type_error(context_.error.message);
+                return args[0];
+            }
+            const auto* index_value = args[1] ? std::get_if<double>(&args[1]->data) : nullptr;
+            if (!index_value || !std::isfinite(*index_value) || *index_value < 0.0 ||
+                std::floor(*index_value) != *index_value ||
+                *index_value > static_cast<double>(std::numeric_limits<std::size_t>::max()))
+                type_error("Індекс має бути невід'ємним цілим числом");
+            const auto index = static_cast<std::size_t>(*index_value);
+            if (name == "буфер_зчитати") {
+                std::uint8_t value = 0;
+                if (!(*buffer)->read(index, value)) type_error(context_.error.message);
+                return u32(volia::runtime::U32{value});
+            }
+            const auto* byte = args[2] ? std::get_if<volia::runtime::U32>(&args[2]->data) : nullptr;
+            if (!byte || byte->value > 255u) type_error("Байт має бути u32 у діапазоні 0..255");
+            if (!(*buffer)->write(index, static_cast<std::uint8_t>(byte->value))) type_error(context_.error.message);
+            return args[0];
+        }
         if (name == "utf8_байти") {
             require(1);
             const auto* source = args[0] ? std::get_if<std::string>(&args[0]->data) : nullptr;
