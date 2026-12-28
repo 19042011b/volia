@@ -291,6 +291,10 @@ public:
         if (count > maximum_size - size_)
             return context_->fail(Status::collection_limit, "VOLIA_BYTE_BUFFER_LIMIT",
                                   "Перевищено максимальний розмір байтового буфера.");
+        const std::size_t original_size = size_;
+        const std::size_t original_segment_count = segments_.size();
+        const std::size_t original_last_size = original_segment_count
+            ? segments_.back().size() : 0;
         std::size_t consumed = 0;
         try {
             while (consumed < count) {
@@ -307,6 +311,13 @@ public:
                 size_ += amount;
             }
         } catch (const std::bad_alloc&) {
+            // Append has all-or-nothing semantics, including failures after
+            // one or more complete segments have already been populated.
+            while (segments_.size() > original_segment_count)
+                segments_.pop_back();
+            if (original_segment_count && segments_.back().size() > original_last_size)
+                segments_.back().resize(original_last_size);
+            size_ = original_size;
             return context_->fail(Status::out_of_memory, "VOLIA_BYTE_BUFFER_MEMORY",
                                   "Не вдалося виділити пам'ять для байтового буфера.");
         }
