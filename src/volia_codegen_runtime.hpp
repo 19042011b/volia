@@ -169,6 +169,7 @@ public:
 
     ValueRef null() { return allocate<RuntimeValue>(); }
     ValueRef number(double value) { return allocate<RuntimeValue>(value); }
+    ValueRef u32(volia::runtime::U32 value) { return allocate<RuntimeValue>(value); }
     ValueRef boolean(bool value) { return allocate<RuntimeValue>(value); }
     ValueRef text(std::string value) {
         return allocate<RuntimeValue>(std::move(value));
@@ -248,6 +249,8 @@ public:
         if (const auto* p = std::get_if<bool>(&value->data)) return *p;
         if (const auto* p = std::get_if<double>(&value->data))
             return *p != 0.0 && !std::isnan(*p);
+        if (const auto* p = std::get_if<volia::runtime::U32>(&value->data))
+            return p->value != 0u;
         if (const auto* p = std::get_if<std::string>(&value->data)) return !p->empty();
         if (const auto* p = std::get_if<ArrayRef>(&value->data)) return !(*p)->empty();
         if (const auto* p = std::get_if<DictRef>(&value->data)) return !(*p)->empty();
@@ -260,6 +263,8 @@ public:
         if (std::holds_alternative<std::monostate>(left->data)) return true;
         if (const auto* p = std::get_if<double>(&left->data))
             return *p == std::get<double>(right->data);
+        if (const auto* p = std::get_if<volia::runtime::U32>(&left->data))
+            return p->value == std::get<volia::runtime::U32>(right->data).value;
         if (const auto* p = std::get_if<bool>(&left->data))
             return *p == std::get<bool>(right->data);
         if (const auto* p = std::get_if<std::string>(&left->data))
@@ -288,6 +293,11 @@ public:
 
     bool less(const ValueRef& left, const ValueRef& right) const {
         if (!left || !right) type_error("Неможливо порівняти порожнє посилання");
+        if (const auto* a = std::get_if<volia::runtime::U32>(&left->data)) {
+            const auto* b = std::get_if<volia::runtime::U32>(&right->data);
+            if (!b) type_error("Порівнюються значення несумісних типів");
+            return a->value < b->value;
+        }
         if (const auto* a = std::get_if<double>(&left->data)) {
             const auto* b = std::get_if<double>(&right->data);
             if (!b) type_error("Порівнюються значення несумісних типів");
@@ -689,6 +699,7 @@ public:
             require(1);
             if (!args[0] || std::holds_alternative<std::monostate>(args[0]->data)) return text("null");
             if (std::holds_alternative<double>(args[0]->data)) return text("число");
+            if (std::holds_alternative<volia::runtime::U32>(args[0]->data)) return text("u32");
             if (std::holds_alternative<std::string>(args[0]->data)) return text("текст");
             if (std::holds_alternative<bool>(args[0]->data)) return text("логічне значення");
             if (std::holds_alternative<ArrayRef>(args[0]->data)) return text("список");
@@ -1280,6 +1291,8 @@ public:
         } else if (const auto* p = std::get_if<double>(&value->data)) {
             // Match interpreter display precision (15 significant digits). / Узгодити точність відображення з інтерпретатором (15 значущих цифр).
             out << std::setprecision(15) << *p;
+        } else if (const auto* p = std::get_if<volia::runtime::U32>(&value->data)) {
+            out << p->value;
         } else if (const auto* p = std::get_if<bool>(&value->data)) {
             out << (*p ? "true" : "false");
         } else if (const auto* p = std::get_if<std::string>(&value->data)) {
