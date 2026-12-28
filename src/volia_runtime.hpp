@@ -545,6 +545,14 @@ class Interpreter {
         bool eq = equal_values(l, r);
         return boolean(op == "==" ? eq : !eq);
       }
+      if (auto lu = std::get_if<volia::runtime::U32>(&l->data)) {
+        auto ru = std::get_if<volia::runtime::U32>(&r->data);
+        if (!ru) fail("VOLIA_COMPARISON_TYPE_MISMATCH", "Порівнюються значення несумісних типів");
+        if (op == "<") return boolean(lu->value < ru->value);
+        if (op == "<=") return boolean(lu->value <= ru->value);
+        if (op == ">") return boolean(lu->value > ru->value);
+        if (op == ">=") return boolean(lu->value >= ru->value);
+      }
       if (auto ls = std::get_if<std::string>(&l->data)) {
         if (auto rs = std::get_if<std::string>(&r->data)) {
           if (op == "<") return boolean(*ls < *rs);
