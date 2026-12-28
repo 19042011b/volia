@@ -353,6 +353,29 @@ public:
         }
         return true;
     }
+
+    bool copy_range_to(std::uint8_t* destination, std::size_t offset,
+                       std::size_t count) const noexcept {
+        if (offset > size_ || count > size_ - offset || (count && !destination))
+            return context_->fail(Status::invalid_argument, "VOLIA_BYTE_BUFFER_RANGE",
+                                  "Діапазон байтового буфера поза межами.");
+        std::size_t remaining = count;
+        std::size_t source_offset = offset;
+        std::size_t destination_offset = 0;
+        while (remaining) {
+            const std::size_t segment_index = source_offset / segment_size;
+            const std::size_t segment_offset = source_offset % segment_size;
+            const Segment& segment = segments_[segment_index];
+            const std::size_t available = segment.size() - segment_offset;
+            const std::size_t amount = remaining < available ? remaining : available;
+            std::memcpy(destination + destination_offset,
+                        segment.data() + segment_offset, amount);
+            source_offset += amount;
+            destination_offset += amount;
+            remaining -= amount;
+        }
+        return true;
+    }
 };
 
 } // namespace volia::runtime
