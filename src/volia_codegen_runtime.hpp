@@ -1089,6 +1089,17 @@ public:
         if (name == "степінь" || name == "pow") { require(2); return power(args[0], args[1]); }
         if (name == "корінь" || name == "sqrt") { require(1); return square_root(args[0]); }
         if (name == "текст" || name == "str") { require(1); return to_text(args[0]); }
+        if (name == "u32" || name == "uint32") {
+            require(1);
+            if (const auto* existing = std::get_if<volia::runtime::U32>(&args[0]->data))
+                return u32(*existing);
+            const auto* source = std::get_if<double>(&args[0]->data);
+            if (!source) type_error("u32() очікує число або значення u32");
+            const auto converted = volia::runtime::U32::from_number(*source);
+            if (!converted)
+                type_error("Значення u32 має бути цілим числом від 0 до 4294967295");
+            return u32(*converted);
+        }
         if (name == "число" || name == "число_з") { require(1); return to_number(args[0]); }
         if (name == "обрізати") { require(1); return trim(args[0]); }
         if (name == "відсортувати") { require(1); return sorted(args[0]); }
