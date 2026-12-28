@@ -373,6 +373,8 @@ public:
     ValueRef to_number(const ValueRef& value) {
         if (!value) type_error("Порожнє посилання на значення Волі");
         if (std::holds_alternative<double>(value->data)) return value;
+        if (const auto* integer = std::get_if<volia::runtime::U32>(&value->data))
+            return number(static_cast<double>(integer->value));
         if (std::holds_alternative<bool>(value->data))
             type_error("Логічне значення не перетворюється на число");
         if (const auto* source = std::get_if<std::string>(&value->data)) {
